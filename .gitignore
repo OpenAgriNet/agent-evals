@@ -1,0 +1,30 @@
+.vscode
+.idea
+.claude/settings.local.json
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Run output written by a local run (`store: ./runs`). Not source.
+runs/
+reports/
+
+# Local scratch — handoffs, notes, anything not for review
+.scratchpad/

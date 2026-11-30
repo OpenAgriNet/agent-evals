@@ -1,0 +1,115 @@
+[project]
+name = "agent-evals"
+version = "0.1.0"
+description = "Eval framework for agentic applications."
+readme = "README.md"
+requires-python = ">=3.13"
+# A dependency is added when the first code that needs it is added.
+dependencies = []
+
+[build-system]
+requires = ["hatchling>=1.32.0"]
+build-backend = "hatchling.build"
+
+# src/evals does not match the distribution name, so the package path is explicit.
+[tool.hatch.build.targets.wheel]
+packages = ["src/evals"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.16.4",
+    "pyright>=1.1.400",
+]
+
+# ---------------------------------------------------------------------------
+# Linting & formatting — ruff only; it replaces black, flake8, and isort.
+# The rule set is the one every repo shares (see CONVENTIONS.md).
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 88
+src = ["src", "tests"]
+target-version = "py313"
+# Docs and agent skills contain illustrative Python in fenced blocks, some of it
+# bad on purpose. Formatting them rewrites the meaning, so they are excluded.
+extend-exclude = [".claude", "docs"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort
+    "TID",  # flake8-tidy-imports
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "W",    # pycodestyle warnings
+    "DTZ",  # naive datetimes
+    "INT",  # gettext misuse
+    "PGH",  # blanket noqa / type: ignore
+    "PIE",  # misc. lint
+    "Q",    # quote style
+    "RSE",  # raise style
+    "ISC",  # implicit string concatenation
+    "C4",   # comprehensions
+    "RET",  # return style
+    "T20",  # no stray print()
+    "SIM",  # simplifications
+    "BLE",  # catch-all except needs a stated reason
+    "ANN",  # type hints on function signatures
+    "N",    # PEP 8 naming
+    "S",    # security (bandit)
+    "RUF",  # ruff's own rules
+    "C901", # cyclomatic complexity, default limit 10
+    "PLR",  # pylint refactor checks, default limits
+]
+ignore = [
+    "C401", # set(generator) reads fine
+    "C408", # dict(a=1) reads fine
+    "RET504",# naming a value before returning it can aid reading
+    "SIM102",# nested ifs can read clearer than one long and
+    "SIM108",# ternaries can hurt reading
+    "ANN002",# *args
+    "ANN003",# **kwargs
+    "ANN204",# __init__ etc. return types
+    "ANN206",# classmethod return types
+    "ANN401",# Any is sometimes the honest type
+    "S311", # random is not used for secrets
+    "S404", # importing subprocess is fine; calls are still checked
+    "RUF005",# [*a, b] vs a + [b] is taste
+    "PLR0917",# PLR0913 already flags these
+    "PLR2004",# magic values: constants for "gzip" or 200 read worse
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["evals", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest asserts, fake secrets as fixtures, and no type hints on test functions.
+"tests/**" = ["S101", "S105", "S106", "ANN"]
+
+# ---------------------------------------------------------------------------
+# Editors default to the system interpreter and then cannot resolve pytest.
+# This points them at the project venv. Type checking is not a gate; ruff is
+# the only enforced tool.
+# ---------------------------------------------------------------------------
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+include = ["src", "tests"]
+
+# ---------------------------------------------------------------------------
+# Tests. The table must be `[tool.pytest.ini_options]`, not `[tool.pytest]` —
+# pytest silently ignores the latter.
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+# --import-mode=importlib: tests mirror src/, so two folders can each hold a
+# file of the same name. importlib gives each its own full path.
+addopts = [
+    "-ra",
+    "--strict-config",
+    "--import-mode=importlib",
+]
+strict_markers = true

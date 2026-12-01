@@ -1,0 +1,29 @@
+from pathlib import Path
+
+from evals.framework.ids import RunId
+from evals.framework.record.record import Record
+
+
+def save_record(root: Path, record: Record) -> None:
+    file = record_file(root, record)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    with file.open("x", encoding="utf-8") as f:
+        f.write(record.model_dump_json())
+
+
+def read_records(root: Path, run: RunId) -> list[Record]:
+    files = sorted(records_folder(root, run).glob("*.json"))
+    if not files:
+        raise FileNotFoundError(f"{run} does not have record files")
+
+    return [
+        Record.model_validate_json(file.read_text(encoding="utf-8")) for file in files
+    ]
+
+
+def record_file(root: Path, record: Record) -> Path:
+    return records_folder(root, record.run) / f"{record.session}.{record.language}.json"
+
+
+def records_folder(root: Path, run: RunId) -> Path:
+    return root / run / "records"

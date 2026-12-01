@@ -1,10 +1,8 @@
 from collections.abc import Mapping
-from typing import NewType
 
 from pydantic import BaseModel, ConfigDict, Field
 
-SessionId = NewType("SessionId", str)
-LanguageCode = NewType("LanguageCode", str)
+from evals.framework.ids import LanguageCode, SessionId
 
 
 class Check(BaseModel):

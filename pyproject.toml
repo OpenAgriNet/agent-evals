@@ -139,4 +139,5 @@ type = "layers"
 layers = [
     "evals.framework.run | evals.framework.mark",
     "evals.framework.dataset | evals.framework.record",
+    "evals.framework.ids",
 ]

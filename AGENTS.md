@@ -1,7 +1,7 @@
 # agent-evals
 
 ## Service Overview
-An eval framework for agentic applications. It asks a system a fixed set of questions, records what happened, marks the replies, and compares two runs. It answers one question with evidence: is this system, or this setup, not worse than that one?
+An eval framework for agentic applications. It sends a system a fixed dataset, records what happened, marks the replies, and compares two runs. It answers one question with evidence: is this system, or this setup, not worse than that one?
 
 It works with any agentic application. A new system needs only an adapter, and the framework itself does not change.
 
@@ -56,7 +56,7 @@ Ports and adapters. The hard rule: **`framework/` names no system and never impo
 
 ```
 src/evals/
-├── framework/     # Names no system. The questions loader, the runner, the record, the
+├── framework/     # Names no system. The dataset loader, the runner, the record, the
 │                  # metrics, marking and deciding all live here. It knows an adapter
 │                  # only by its shape, never by its name.
 │                  # Create a subpackage when its slice is built, not ahead of it.
@@ -66,7 +66,7 @@ src/evals/
                    # e.g. dss/, bharat_oan_agent/, langfuse/. A system's adapter holds
                    # its mock door too.
 
-questions/         # The sessions we ask, as YAML. One file per category.
+dataset/           # The sessions we send, as YAML. One file per category.
 mockdata/          # Made-up facts the mock doors serve. The same for every system.
 tests/             # Mirrors src/evals/.
 ```

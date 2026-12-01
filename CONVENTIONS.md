@@ -36,7 +36,7 @@ Examples: `decision-support-system`, `agent-evals`.
 
 | Bump | When |
 |---|---|
-| MAJOR | Breaking contract change — the record shape, the questions file shape, a command's options |
+| MAJOR | Breaking contract change — the record shape, the dataset shape, a command's options |
 | MINOR | New backwards-compatible capability |
 | PATCH | Bug fix, no contract change |
 

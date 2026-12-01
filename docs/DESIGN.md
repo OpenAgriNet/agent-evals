@@ -6,7 +6,7 @@ Draft. 30 Nov 2026.
 - [Glossary](#glossary)
 - [Top level](#top-level)
 - [What lives where](#what-lives-where)
-- [Questions](#questions)
+- [Dataset](#dataset)
 - [Run](#run)
 - [Stand-in user](#stand-in-user)
 - [Mock data and doors](#mock-data-and-doors)
@@ -30,8 +30,11 @@ This repo replaces the old eval repo.
 
 ## Glossary
 
-- **Session.** One conversation. It is one entry in the questions file.
-- **Turn.** One question and its reply. A session has one or more turns.
+- **Dataset.** All the sessions we send. One YAML file per category.
+- **Session.** One conversation. It is one entry in the dataset.
+- **Ask.** A session's opening message, in each language. It can be a question, a
+  request, or several at once.
+- **Turn.** One message and its reply. A session has one or more turns.
 - **Run.** One suite sent to one system, once.
 - **Check.** One thing a good reply must do, written on a session.
 - **Door.** A mock of the provider network for one system.
@@ -40,7 +43,7 @@ This repo replaces the old eval repo.
 
 ```mermaid
 flowchart LR
-  Q[1 Questions]
+  Q[1 Dataset]
 
   subgraph ONE[Once per run: one system or one setup]
     RUN[2 Run] --> REC[(3 Record)] --> MARK[4 Mark]
@@ -59,8 +62,8 @@ flowchart LR
   FILES --> LF[Langfuse: a copy]
 ```
 
-1. **Questions.** What we ask, and what a good reply looks like.
-2. **Run.** Sends each question to one system through its adapter.
+1. **Dataset.** What we ask, and what a good reply looks like.
+2. **Run.** Sends each ask to one system through its adapter.
 3. **Record.** What happened in one turn.
 4. **Mark.** Metrics read the record and give scores.
 5. **Decide.** Compares two runs and gives the verdict.
@@ -70,7 +73,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph FW[Framework: names no system]
-    Q[Questions]
+    Q[Dataset]
     MD[(Mock data)]
     RUN[Runner]
     SU[Stand-in user]
@@ -108,7 +111,7 @@ flowchart LR
 
 Adapters may import the framework. The framework never imports an adapter.
 
-## Questions
+## Dataset
 
 Kept in git as YAML, one file per category. Langfuse gets a copy.
 
@@ -213,7 +216,7 @@ sequenceDiagram
   participant L as Langfuse
   participant F as Files
 
-  R->>A: ask one question, with our ids
+  R->>A: send one ask, with our ids
   A->>S: request in the system's format
   S->>D: provider call, carrying our ids
   D-->>S: reply built from the facts
@@ -255,7 +258,7 @@ The runner:
 - We keep our own runner. Any library must be pluggable.
 - It takes a URL. It does not start the system.
 - It knows no system. Only the adapter knows a system's API.
-- It saves the suite and the version of the questions with the run.
+- It saves the suite and the version of the dataset with the run.
 
 The adapter:
 
@@ -343,12 +346,12 @@ Rules:
 
 ## Record
 
-One turn: the question, and everything that came back. Facts only, no scores.
+One turn: the message sent, and everything that came back. Facts only, no scores.
 
 | Part | Holds | Filled by |
 |---|---|---|
 | Run facts | Run, system, setup, session, turn, kind, version | Runner |
-| Turn facts | Question, reply, calls, sources, timings, tokens, raw response, extras | Adapter |
+| Turn facts | Message sent, reply, calls, sources, timings, tokens, raw response, extras | Adapter |
 
 Rules:
 
@@ -359,7 +362,7 @@ Rules:
 - Every turn fact is optional. A missing one means "not available".
 - A fact that only one system has goes in extras.
 - The expected reply is not in the record. It stays with the session in the
-  questions file. Mark joins the two by session id.
+  dataset. Mark joins the two by session id.
 
 Tokens:
 
@@ -372,7 +375,7 @@ Tokens:
 ```
 record ──────────┐
                  ├─▶ join by session id ─▶ metrics ─▶ scores
-questions file ──┘
+dataset ─────────┘
 ```
 
 Metrics come from two places:
@@ -404,7 +407,7 @@ Scores:
 - A pass line is read from the prompt, checked against a person on about 50
   replies, and frozen before the release run.
 - A missing field gives `not available`, never a fail.
-- The scores file saves once: the run, the questions version, the judge model
+- The scores file saves once: the run, the dataset version, the judge model
   and the prompt versions.
 - Marking again needs no new calls to the system.
 
@@ -483,7 +486,7 @@ reports/
 
 Rules:
 
-- Questions and mock data stay in git. Only run output goes to the store.
+- The dataset and mock data stay in git. Only run output goes to the store.
 - During a run, each record is saved as its own small file. They are joined
   when the run ends. A stopped run can resume from any machine.
 - Marking again writes a new scores file. It never overwrites an old one.
@@ -497,7 +500,7 @@ added only where the eval needs one.
 |---|---|---|
 | Base | Python 3.13, uv, ruff, pyright, pytest, GitHub Actions | No |
 | Commands | Typer, rich | Yes |
-| Questions and config | YAML, checked with Pydantic | No |
+| Dataset and config | YAML, checked with Pydantic | No |
 | Run | httpx, anyio | No |
 | Mock doors | FastAPI, in a container | No |
 | Judge and stand-in user | Pydantic AI, Jinja prompts | No |

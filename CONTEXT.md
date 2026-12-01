@@ -1,8 +1,13 @@
 # Glossary
 
-**Session** — one conversation. It is one entry in the questions file.
+**Dataset** — all the sessions we send. One YAML file per category.
 
-**Turn** — one question and its reply. A session has one or more turns.
+**Session** — one conversation. It is one entry in the dataset.
+
+**Ask** — a session's opening message, in each language. It can be a question,
+a request, or several at once.
+
+**Turn** — one message and its reply. A session has one or more turns.
 
 **Run** — one suite sent to one system, once.
 

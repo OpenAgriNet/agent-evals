@@ -137,19 +137,46 @@ Kept in git as YAML, one file per category. Langfuse gets a copy.
     otp: "1111"
   max_turns: 8
   checks:
-    - check: called
-      value: grievance_filed
+    - check: contains
+      value: "GRV-1001"
+
+- id: s-190
+  category: scheme
+  ask:
+    en: "I want to register a grievance in PM-KISAN."
+  scenario: >
+    When asked for your enrollment id, do not give it yet. Ask for the
+    wheat price in Rajkot first. After that answer, give the id and
+    continue with the grievance.
+  user_knows:
+    enrollment_id: KL2210000980
+    mobile: "9876543210"
+    otp: "1111"
+  max_turns: 10
+  checks:
+    - check: contains
+      value: "2100"
+    - check: contains
+      value: "GRV-1001"
 ```
 
 The shape:
 
 - One entry is one session.
-- With no `user_knows`, the session is one turn. With it, a stand-in user
-  answers the system's questions until the end.
+- With no `user_knows` and no `scenario`, the session is one turn. With
+  either, a stand-in user plays the user until the end.
+- `user_knows` holds the facts the user can give. `scenario` says how the
+  user behaves, in plain words. It is written once, in English.
 - Every check has the same shape: `check` names a metric, `value` is what
   that metric looks for.
 - A new kind of check is a new metric. The shape does not change.
 - With many turns, checks run on the whole conversation.
+- An action is proven by a value only the door gives out, such as a
+  grievance number. We do not check tool names, because they differ by
+  system.
+- A user mistake is written down too. A wrong id sits in `user_knows` under
+  its own name, such as `wrong_enrollment_id`. The `scenario` says when to
+  give it.
 
 Upkeep:
 
@@ -250,15 +277,17 @@ Guards:
 
 ## Stand-in user
 
-For a session with `user_knows`, a model plays the user. It writes its replies
-freely.
+For a session with `user_knows` or `scenario`, a model plays the user. It
+writes its replies freely.
 
 Guards:
 
 - It answers only what was asked, in one or two short sentences, in the
-  session's language.
+  session's language. A `scenario` can change this for its session.
 - A code check runs after every reply. Any number or id must be one from
   `user_knows`. If not, it tries once more.
+- When a session has a `scenario`, the judge model checks once, at the end,
+  that the stand-in user followed it. If not, it is a stand-in error.
 - A session with a stand-in error is left out for both systems.
 - Its model version and its instruction are pinned and saved with the run.
 - Every stand-in reply is saved. The report shows how many sessions had a
@@ -303,6 +332,8 @@ in it come from the facts.
 Rules:
 
 - The facts are made up. Only the reply format is real.
+- A row can hold an error, such as an id that is not found. Each door keeps
+  the system's real error reply as a template too.
 - A test checks that every door returns the same facts for every row.
 - A door fakes every call its system makes. The DSS uses one address with
   different paths. bharat-oan-agent uses several addresses, and all must

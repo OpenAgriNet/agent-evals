@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Literal
@@ -8,6 +9,8 @@ from evals.framework.dataset.session import Check, Session
 from evals.framework.ids import LanguageCode, RunId, SessionId
 from evals.framework.record.record import Record
 from evals.framework.record.store import read_records
+
+logger = logging.getLogger(__name__)
 
 type Label = Literal["pass", "fail", "not_available"]
 type ScoreFn = Callable[[Record, Check], Score]
@@ -21,6 +24,40 @@ class Score(BaseModel):
     check: Check
     label: Label
     reason: str
+
+
+def mark(sessions: list[Session], root: Path, run: RunId) -> list[Score]:
+    checks_by_session = {session.id: session.checks for session in sessions}
+    reject_unknown_checks([check for session in sessions for check in session.checks])
+    records = read_records(root, run)
+    warn_about_skipped_sessions(
+        run, {record.session for record in records} - checks_by_session.keys()
+    )
+
+    known_records = [
+        record for record in records if record.session in checks_by_session
+    ]
+    return [
+        CHECKS[check.type](record, check)
+        for record in known_records
+        for check in checks_by_session[record.session]
+    ]
+
+
+def reject_unknown_checks(checks: list[Check]) -> None:
+    unknown_names = sorted({check.type for check in checks if check.type not in CHECKS})
+    if unknown_names:
+        raise ValueError(
+            f"Unknown checks: {unknown_names}. Known checks: {sorted(CHECKS)}"
+        )
+
+
+def warn_about_skipped_sessions(run: RunId, session_ids: set[SessionId]) -> None:
+    if session_ids:
+        logger.warning(
+            "records skipped, their session is not in the dataset",
+            extra={"run_id": run, "session_ids": sorted(session_ids)},
+        )
 
 
 def score_contains(record: Record, check: Check) -> Score:
@@ -48,21 +85,3 @@ def build_score(record: Record, check: Check, *, label: Label, reason: str) -> S
 
 
 CHECKS: Mapping[str, ScoreFn] = {"contains": score_contains}
-
-
-def reject_unknown_checks(checks: list[Check]) -> None:
-    unknown_names = sorted({check.type for check in checks if check.type not in CHECKS})
-    if unknown_names:
-        raise ValueError(
-            f"Unknown checks: {unknown_names}. Known checks: {sorted(CHECKS)}"
-        )
-
-
-def mark(sessions: list[Session], root: Path, run: RunId) -> list[Score]:
-    checks_by_session = {session.id: session.checks for session in sessions}
-    reject_unknown_checks([check for session in sessions for check in session.checks])
-    return [
-        CHECKS[check.type](record, check)
-        for record in read_records(root, run)
-        for check in checks_by_session[record.session]
-    ]

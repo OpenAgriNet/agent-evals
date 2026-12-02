@@ -52,3 +52,17 @@ def test_contains_is_not_available_without_a_reply(tmp_path: Path) -> None:
     scores = mark([MANDI_SESSION], tmp_path, a_record_with_no_reply.run)
 
     assert scores[0].label == "not_available"
+
+
+def test_skips_a_record_whose_session_left_the_dataset(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    save_record(tmp_path, A_RECORD)
+    save_record(tmp_path, A_RECORD.model_copy(update={"session": SessionId("s-32")}))
+
+    scores = mark([MANDI_SESSION], tmp_path, A_RECORD.run)
+
+    assert [(score.session, score.label) for score in scores] == [("s-31", "pass")]
+    (warning,) = caplog.records
+    assert warning.levelname == "WARNING"
+    assert vars(warning)["session_ids"] == ["s-32"]

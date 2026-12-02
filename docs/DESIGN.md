@@ -33,7 +33,11 @@ This repo replaces the old eval repo.
 - **Dataset.** All the sessions we send. One YAML file per category.
 - **Session.** One conversation. It is one entry in the dataset.
 - **Ask.** A session's opening message, in each language. It can be a question, a
-  request, or several at once.
+  request, or several at once. Every language must say the same thing, because
+  the session's checks are shared. A different message is a different session.
+  A follow-up, even in another language, goes in the session's `scenario`.
+- **Scenario.** How the stand-in user behaves after the ask, in plain words.
+  Written once, in English. It can switch language mid-conversation.
 - **Turn.** One message and its reply. A session has one or more turns.
 - **Run.** One suite sent to one system, once.
 - **Check.** One thing a good reply must do, written on a session.
@@ -537,3 +541,4 @@ To revisit during implementation:
 - The speed number that would stop a release.
 - Where the six farmer ids in the old question set came from.
 - Shadow traffic, then a small canary.
+- A dataset lint that asks a model whether each session's asks say the same thing.

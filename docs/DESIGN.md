@@ -127,11 +127,11 @@ Kept in git as YAML, one file per category. Langfuse gets a copy.
     en: "What is the price of wheat in Rajkot today?"
     hi: "आज राजकोट में गेहूं का भाव क्या है?"
   checks:
-    - check: kind
+    - type: kind
       value: answer
-    - check: contains
+    - type: contains
       value: "2100"
-    - check: judge
+    - type: judge
       value: names the mandi
 
 - id: s-166
@@ -144,7 +144,7 @@ Kept in git as YAML, one file per category. Langfuse gets a copy.
     otp: "1111"
   max_turns: 8
   checks:
-    - check: contains
+    - type: contains
       value: "GRV-1001"
 
 - id: s-190
@@ -161,9 +161,9 @@ Kept in git as YAML, one file per category. Langfuse gets a copy.
     otp: "1111"
   max_turns: 10
   checks:
-    - check: contains
+    - type: contains
       value: "2100"
-    - check: contains
+    - type: contains
       value: "GRV-1001"
 ```
 
@@ -174,9 +174,9 @@ The shape:
   either, a stand-in user plays the user until the end.
 - `user_knows` holds the facts the user can give. `scenario` says how the
   user behaves, in plain words. It is written once, in English.
-- Every check has the same shape: `check` names a metric, `value` is what
-  that metric looks for.
-- A new kind of check is a new metric. The shape does not change.
+- Every check has the same shape: `type` says how the reply is checked,
+  `value` is what that check looks for.
+- A new type of check is new code in the framework. The shape does not change.
 - With many turns, checks run on the whole conversation.
 - An action is proven by a value only the door gives out, such as a
   grievance number. We do not check tool names, because they differ by

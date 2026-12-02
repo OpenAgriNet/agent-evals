@@ -66,7 +66,7 @@ import-linter, pytest.
 Test `tests/unit/framework/dataset/test_loader.py`.
 
 **Produces:**
-- `Check(BaseModel)`: `check: str`, `value: str`. Unknown keys forbidden.
+- `Check(BaseModel)`: `type: str`, `value: str`. Unknown keys forbidden.
 - `Session(BaseModel)`: `id: str`, `category: str`, `tags: list[str] = []`,
   `ask: dict[str, str]`, `checks: list[Check] = []`. Unknown keys forbidden.
 - `load_dataset(folder: Path) -> list[Session]`: reads every `*.yaml` in `folder`.
@@ -138,8 +138,9 @@ Test `tests/unit/framework/mark/test_contains.py`, `test_marker.py`.
 
 **Produces:**
 - `Label = Literal["pass", "fail", "not_available"]`.
-- `Score(BaseModel, frozen)`: `session: str`, `language: str`, `check_index: int`,
-  `name: str`, `label: Label`, `reason: str`.
+- `Score(BaseModel, frozen)`: `session: SessionId`, `language: LanguageCode`,
+  `check: Check`, `label: Label`, `reason: str`. The check itself is its identity,
+  not its position, so reordering the YAML does not misalign scores.
 - `Metric(Protocol)`: `name: str`;
   `def __call__(self, records: list[Record], value: str) -> tuple[Label, str]`
   (it takes all turns of a session, one for now).
@@ -152,7 +153,7 @@ Test `tests/unit/framework/mark/test_contains.py`, `test_marker.py`.
 |---|---|---|---|
 | 1 | `test_contains_passes_when_the_value_is_in_the_reply` | Person | Claude |
 | 2 | `test_contains_is_not_available_without_a_reply` | Claude | Person |
-| 3 | `test_gives_one_score_per_check_and_language`: s-210 (two checks) in en → 2 scores, `check_index` 0 and 1 | Person | Claude |
+| 3 | `test_gives_one_score_per_check_and_language`: s-210 (two checks) in en → 2 scores, one for each of its two checks | Person | Claude |
 | 4 | `test_skips_a_record_whose_session_left_the_dataset` | Claude | Person |
 | 5 | `test_marks_again_without_calling_the_system`: run once, mark twice, same scores, fake asked once | Person | Claude |
 

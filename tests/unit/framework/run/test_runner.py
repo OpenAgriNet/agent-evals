@@ -16,7 +16,7 @@ MANDI_SESSION = Session(
         LanguageCode("en"): "What is the price of wheat in Rajkot today?",
         LanguageCode("hi"): "आज राजकोट में गेहूं का भाव क्या है?",
     },
-    checks=[Check(check="contains", value="2100")],
+    checks=[Check(type="contains", value="2100")],
 )
 
 

@@ -17,7 +17,7 @@ def a_session_entry(**overrides: Any) -> dict[str, Any]:
             "en": "What is the price of wheat in Rajkot today?",
             "hi": "आज राजकोट में गेहूं का भाव क्या है?",
         },
-        "checks": [{"check": "contains", "value": "2100"}],
+        "checks": [{"type": "contains", "value": "2100"}],
     }
     return entry | overrides
 

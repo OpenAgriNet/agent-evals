@@ -10,7 +10,7 @@ type Ask = Mapping[LanguageCode, str]
 class Check(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    check: str
+    type: str
     value: str
 
 

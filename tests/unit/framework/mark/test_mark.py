@@ -1,0 +1,45 @@
+from pathlib import Path
+
+import pytest
+
+from evals.framework.dataset.session import Check, Session
+from evals.framework.ids import LanguageCode, RunId, SessionId
+from evals.framework.mark.mark import mark
+from evals.framework.record.record import Record, TurnFacts
+from evals.framework.record.store import save_record
+
+MANDI_SESSION = Session(
+    id=SessionId("s-31"),
+    category="mandi",
+    ask={LanguageCode("en"): "What is the price of wheat in Rajkot today?"},
+    checks=[Check(type="contains", value="2100")],
+)
+
+A_RECORD = Record(
+    run=RunId("r1"),
+    session=SessionId("s-31"),
+    language=LanguageCode("en"),
+    message="What is the price of wheat in Rajkot today?",
+    facts=TurnFacts(
+        reply="2100 per quintal",
+        latency_ms=190,
+    ),
+)
+
+
+def test_mark_able_to_run_deterministic_check(tmp_path: Path) -> None:
+    save_record(tmp_path, A_RECORD)
+
+    scores = mark([MANDI_SESSION], tmp_path, A_RECORD.run)
+
+    assert scores[0].label == "pass"
+
+
+def test_rejects_an_unknown_check_name(tmp_path: Path) -> None:
+    save_record(tmp_path, A_RECORD)
+    misspelt = MANDI_SESSION.model_copy(
+        update={"checks": [Check(type="contian", value="2100")]}
+    )
+
+    with pytest.raises(ValueError, match="contian"):
+        mark([misspelt], tmp_path, A_RECORD.run)

@@ -4,6 +4,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from evals.framework.ids import LanguageCode, SessionId
 
+type Ask = Mapping[LanguageCode, str]
+
 
 class Check(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -18,5 +20,5 @@ class Session(BaseModel):
     id: SessionId
     category: str
     tags: list[str] = []
-    ask: Mapping[LanguageCode, str]
+    ask: Ask
     checks: list[Check] = Field(min_length=1)

@@ -16,5 +16,5 @@ class Record(BaseModel):
     run: RunId
     session: SessionId
     language: LanguageCode
-    ask: str
+    message: str
     facts: TurnFacts

@@ -10,7 +10,7 @@ A_RECORD = Record(
     run=RunId("r1"),
     session=SessionId("s-31"),
     language=LanguageCode("en"),
-    ask="Will it rain today in Pune?",
+    message="Will it rain today in Pune?",
     facts=TurnFacts(
         reply="Yes, there is a 90% chance of rain in Pune today.",
         latency_ms=190,
@@ -26,7 +26,7 @@ def test_a_saved_record_reads_back_the_same(tmp_path: Path):
 
 def test_never_overwrites_a_saved_record(tmp_path: Path):
     save_record(tmp_path, A_RECORD)
-    changed = A_RECORD.model_copy(update={"ask": "Will it rain tomorrow in Pune?"})
+    changed = A_RECORD.model_copy(update={"message": "Will it rain tomorrow in Pune?"})
 
     with pytest.raises(FileExistsError):
         save_record(tmp_path, changed)

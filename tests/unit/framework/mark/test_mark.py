@@ -43,3 +43,12 @@ def test_rejects_an_unknown_check_name(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="contian"):
         mark([misspelt], tmp_path, A_RECORD.run)
+
+
+def test_contains_is_not_available_without_a_reply(tmp_path: Path) -> None:
+    a_record_with_no_reply = A_RECORD.model_copy(update={"facts": TurnFacts()})
+    save_record(tmp_path, a_record_with_no_reply)
+
+    scores = mark([MANDI_SESSION], tmp_path, a_record_with_no_reply.run)
+
+    assert scores[0].label == "not_available"

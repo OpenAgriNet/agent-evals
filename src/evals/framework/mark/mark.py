@@ -24,13 +24,26 @@ class Score(BaseModel):
 
 
 def score_contains(record: Record, check: Check) -> Score:
-    is_found = check.value in (record.facts.reply or "")
+    reply = record.facts.reply
+    if reply is None:
+        return build_score(record, check, label="not_available", reason="no reply")
+
+    is_found = check.value in reply
+    return build_score(
+        record,
+        check,
+        label="pass" if is_found else "fail",
+        reason=f"reply {'has' if is_found else 'lacks'} {check.value!r}",
+    )
+
+
+def build_score(record: Record, check: Check, *, label: Label, reason: str) -> Score:
     return Score(
         session=record.session,
         language=record.language,
         check=check,
-        label="pass" if is_found else "fail",
-        reason=f"reply {'has' if is_found else 'lacks'} {check.value!r}",
+        label=label,
+        reason=reason,
     )
 
 

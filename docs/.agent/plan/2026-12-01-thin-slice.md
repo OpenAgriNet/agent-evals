@@ -147,16 +147,17 @@ Test `tests/unit/framework/mark/test_contains.py`, `test_marker.py`.
   a type that is not in it.
 - `contains`: `pass` if `value` is in the reply, `fail` if not,
   `not_available` if there is no reply.
-- `mark(sessions: list[Session], root: Path, run_id: RunId) -> list[Score]`: also
-  writes `root/<run_id>/scores.jsonl`.
+- `mark(sessions: list[Session], root: Path, run_id: RunId) -> list[Score]`. Writing
+  `scores.jsonl` moves to the next PR, shaped by its first reader. Marking again
+  must replace that file, not refuse like a record.
 
 | # | Test | T | P |
 |---|---|---|---|
 | 1 | `test_contains_passes_when_the_value_is_in_the_reply` | Person | Claude |
 | 2 | `test_contains_is_not_available_without_a_reply` | Claude | Person |
-| 3 | `test_gives_one_score_per_check_and_language`: s-210 (two checks) in en → 2 scores, one for each of its two checks | Person | Claude |
+| 3 | ~~`test_gives_one_score_per_check_and_language`~~ dropped: it would pass from the start | — | — |
 | 4 | `test_skips_a_record_whose_session_left_the_dataset` | Claude | Person |
-| 5 | `test_marks_again_without_calling_the_system`: run once, mark twice, same scores, fake asked once | Person | Claude |
+| 5 | ~~`test_marks_again_without_calling_the_system`~~ dropped: `mark` takes no adapter, and import-linter keeps `mark` from importing `run` | — | — |
 
 - [ ] Same loop. Commit `feat: mark records with contains [#267]`.
 

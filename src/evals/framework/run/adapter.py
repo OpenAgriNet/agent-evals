@@ -2,16 +2,16 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict
 
-from evals.framework.ids import LanguageCode, RunId, SessionId
+from evals.framework.ids import Language, RunId, SessionId
 from evals.framework.record.record import TurnFacts
 
 
 class TurnRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    run: RunId
-    session: SessionId
-    language: LanguageCode
+    run_id: RunId
+    session_id: SessionId
+    language: Language
     message: str
 
 

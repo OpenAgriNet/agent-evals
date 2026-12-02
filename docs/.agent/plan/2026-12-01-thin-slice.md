@@ -89,12 +89,12 @@ Test `tests/unit/framework/record/test_store.py`.
 
 **Produces:**
 - `TurnFacts(BaseModel, frozen)`: `reply: str | None = None`,
-  `raw: str | None = None`, `latency_ms: int | None = None`.
-- `Record(BaseModel, frozen)`: `run: str`, `session: str`, `language: str`,
-  `ask: str`, `facts: TurnFacts`.
+  `latency_ms: int | None = None`. (`raw` comes later.)
+- `Record(BaseModel, frozen)`: `run_id: RunId`, `session_id: SessionId`,
+  `language: Language`, `message: str`, `facts: TurnFacts`.
 - `save_record(root: Path, record: Record) -> None`: writes
-  `root/<run>/records/<session>.<language>.json`.
-- `read_records(root: Path, run: str) -> list[Record]`.
+  `root/<run_id>/records/<session_id>.<language>.json`.
+- `read_records(root: Path, run_id: RunId) -> list[Record]`.
 
 | # | Test | T | P |
 |---|---|---|---|
@@ -114,11 +114,12 @@ Test `tests/unit/framework/run/test_runner.py`, with `FakeAdapter` in
 `save_record`, `read_records` (Task 2).
 
 **Produces:**
-- `TurnRequest(BaseModel, frozen)`: `run: str`, `session: str`, `language: str`,
-  `ask: str`.
+- `TurnRequest(BaseModel, frozen)`: `run_id: RunId`, `session_id: SessionId`,
+  `language: Language`, `message: str`.
 - `Adapter(Protocol)`: `async def ask(self, turn: TurnRequest) -> TurnFacts`.
-- `async def run_suite(sessions: list[Session], adapter: Adapter, root: Path, run: str) -> None`.
-- `FakeAdapter`: answers from a dict `{(session, language): reply}` and keeps
+- `async def run_suite(sessions: list[Session], adapter: Adapter, root: Path,
+  run_id: RunId, *, max_parallel: int = 4) -> None`.
+- `FakeAdapter`: answers from a dict `{message: TurnFacts}` and keeps
   every `TurnRequest` it got.
 
 | # | Test | T | P |
@@ -138,16 +139,16 @@ Test `tests/unit/framework/mark/test_contains.py`, `test_marker.py`.
 
 **Produces:**
 - `Label = Literal["pass", "fail", "not_available"]`.
-- `Score(BaseModel, frozen)`: `session: SessionId`, `language: LanguageCode`,
+- `Score(BaseModel, frozen)`: `session_id: SessionId`, `language: Language`,
   `check: Check`, `label: Label`, `reason: str`. The check itself is its identity,
   not its position, so reordering the YAML does not misalign scores.
-- `Metric(Protocol)`: `name: str`;
-  `def __call__(self, records: list[Record], value: str) -> tuple[Label, str]`
-  (it takes all turns of a session, one for now).
+- `CHECKS: Mapping[str, ScoreFn]`, with `ScoreFn = Callable[[Record, Check], Score]`:
+  one table from a check `type` to the function that scores it. `mark` rejects
+  a type that is not in it.
 - `contains`: `pass` if `value` is in the reply, `fail` if not,
   `not_available` if there is no reply.
-- `mark(dataset: list[Session], root: Path, run: str) -> list[Score]`: also
-  writes `root/<run>/scores.jsonl`.
+- `mark(sessions: list[Session], root: Path, run_id: RunId) -> list[Score]`: also
+  writes `root/<run_id>/scores.jsonl`.
 
 | # | Test | T | P |
 |---|---|---|---|

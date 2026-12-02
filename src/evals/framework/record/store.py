@@ -11,10 +11,10 @@ def save_record(root: Path, record: Record) -> None:
         f.write(record.model_dump_json())
 
 
-def read_records(root: Path, run: RunId) -> list[Record]:
-    files = sorted(records_folder(root, run).glob("*.json"))
+def read_records(root: Path, run_id: RunId) -> list[Record]:
+    files = sorted(records_folder(root, run_id).glob("*.json"))
     if not files:
-        raise FileNotFoundError(f"{run} does not have record files")
+        raise FileNotFoundError(f"{run_id} does not have record files")
 
     return [
         Record.model_validate_json(file.read_text(encoding="utf-8")) for file in files
@@ -22,8 +22,11 @@ def read_records(root: Path, run: RunId) -> list[Record]:
 
 
 def record_file(root: Path, record: Record) -> Path:
-    return records_folder(root, record.run) / f"{record.session}.{record.language}.json"
+    return (
+        records_folder(root, record.run_id)
+        / f"{record.session_id}.{record.language}.json"
+    )
 
 
-def records_folder(root: Path, run: RunId) -> Path:
-    return root / run / "records"
+def records_folder(root: Path, run_id: RunId) -> Path:
+    return root / run_id / "records"

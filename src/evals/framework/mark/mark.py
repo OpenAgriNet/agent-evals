@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from evals.framework.dataset.session import Check, Session
-from evals.framework.ids import LanguageCode, RunId, SessionId
+from evals.framework.ids import Language, RunId, SessionId
 from evals.framework.record.record import Record
 from evals.framework.record.store import read_records
 
@@ -19,28 +19,28 @@ type ScoreFn = Callable[[Record, Check], Score]
 class Score(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    session: SessionId
-    language: LanguageCode
+    session_id: SessionId
+    language: Language
     check: Check
     label: Label
     reason: str
 
 
-def mark(sessions: list[Session], root: Path, run: RunId) -> list[Score]:
+def mark(sessions: list[Session], root: Path, run_id: RunId) -> list[Score]:
     checks_by_session = {session.id: session.checks for session in sessions}
     reject_unknown_checks([check for session in sessions for check in session.checks])
-    records = read_records(root, run)
+    records = read_records(root, run_id)
     warn_about_skipped_sessions(
-        run, {record.session for record in records} - checks_by_session.keys()
+        run_id, {record.session_id for record in records} - checks_by_session.keys()
     )
 
     known_records = [
-        record for record in records if record.session in checks_by_session
+        record for record in records if record.session_id in checks_by_session
     ]
     return [
         CHECKS[check.type](record, check)
         for record in known_records
-        for check in checks_by_session[record.session]
+        for check in checks_by_session[record.session_id]
     ]
 
 
@@ -52,11 +52,11 @@ def reject_unknown_checks(checks: list[Check]) -> None:
         )
 
 
-def warn_about_skipped_sessions(run: RunId, session_ids: set[SessionId]) -> None:
+def warn_about_skipped_sessions(run_id: RunId, session_ids: set[SessionId]) -> None:
     if session_ids:
         logger.warning(
             "records skipped, their session is not in the dataset",
-            extra={"run_id": run, "session_ids": sorted(session_ids)},
+            extra={"run_id": run_id, "session_ids": sorted(session_ids)},
         )
 
 
@@ -76,7 +76,7 @@ def score_contains(record: Record, check: Check) -> Score:
 
 def build_score(record: Record, check: Check, *, label: Label, reason: str) -> Score:
     return Score(
-        session=record.session,
+        session_id=record.session_id,
         language=record.language,
         check=check,
         label=label,

@@ -2,9 +2,9 @@ from collections.abc import Mapping
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from evals.framework.ids import LanguageCode, SessionId
+from evals.framework.ids import Language, SessionId
 
-type Ask = Mapping[LanguageCode, str]
+type Ask = Mapping[Language, str]
 
 
 class Check(BaseModel):

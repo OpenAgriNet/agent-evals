@@ -6,7 +6,7 @@ import yaml
 from pydantic import ValidationError
 
 from evals.framework.dataset.loader import load_dataset
-from evals.framework.ids import LanguageCode
+from evals.framework.ids import Language
 
 
 def a_session_entry(**overrides: Any) -> dict[str, Any]:
@@ -33,7 +33,7 @@ def test_loads_a_session_with_its_ask_per_language(tmp_path: Path):
     sessions = load_dataset(tmp_path)
 
     assert [session.id for session in sessions] == ["s-31"]
-    assert sessions[0].ask[LanguageCode("hi")] == "आज राजकोट में गेहूं का भाव क्या है?"
+    assert sessions[0].ask[Language("hi")] == "आज राजकोट में गेहूं का भाव क्या है?"
     assert sessions[0].checks[0].value == "2100"
 
 

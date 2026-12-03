@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from anyio import CapacityLimiter, create_task_group
+from pydantic import BaseModel, ConfigDict
 
 from evals.framework.dataset.session import Session
 from evals.framework.ids import RunId
@@ -9,15 +10,24 @@ from evals.framework.record.store import save_record
 from evals.framework.run.adapter import Adapter, TurnRequest
 
 
+class RunSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    max_parallel: int = 4
+
+
+DEFAULT_RUN_SETTINGS = RunSettings()
+
+
 async def run_suite(
     sessions: list[Session],
     adapter: Adapter,
     root: Path,
     run_id: RunId,
     *,
-    max_parallel: int = 4,
+    run_settings: RunSettings = DEFAULT_RUN_SETTINGS,
 ) -> None:
-    limiter = CapacityLimiter(max_parallel)
+    limiter = CapacityLimiter(run_settings.max_parallel)
 
     async def ask_and_save(turn_request: TurnRequest) -> None:
         async with limiter:

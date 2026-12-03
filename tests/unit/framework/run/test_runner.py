@@ -6,7 +6,7 @@ from evals.framework.dataset.session import Check, Session
 from evals.framework.ids import Language, RunId, SessionId
 from evals.framework.record.record import TurnFacts
 from evals.framework.record.store import read_records
-from evals.framework.run.runner import run_suite
+from evals.framework.run.runner import RunSettings, run_suite
 from tests.unit.framework.fakes import FakeAdapter, SlowFakeAdapter
 
 MANDI_SESSION = Session(
@@ -60,6 +60,12 @@ async def test_asks_at_most_max_parallel_at_once(tmp_path: Path):
         MANDI_SESSION.model_copy(update={"id": SessionId("s-32")}),
     ]
 
-    await run_suite(sessions, adapter, tmp_path, RunId("r1"), max_parallel=2)
+    await run_suite(
+        sessions,
+        adapter,
+        tmp_path,
+        RunId("r1"),
+        run_settings=RunSettings(max_parallel=2),
+    )
 
     assert adapter.peak_in_flight == 2

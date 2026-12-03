@@ -93,3 +93,20 @@ async def test_mark_able_to_run_judge_check(tmp_path: Path) -> None:
     (prompt,) = judge.prompts
     assert "2100 per quintal" in prompt
     assert "names the mandi" in prompt
+
+
+@pytest.mark.anyio
+async def test_judge_is_not_asked_without_a_reply(tmp_path: Path) -> None:
+    a_record_with_no_reply = A_RECORD.model_copy(update={"facts": TurnFacts()})
+    save_record(tmp_path, a_record_with_no_reply)
+    judge = FakeJudge()
+
+    scores = await mark(
+        [MANDI_SESSION_WITH_JUDGE_CHECK],
+        tmp_path,
+        a_record_with_no_reply.run_id,
+        judge=judge,
+    )
+
+    assert scores[0].label == "not_available"
+    assert judge.prompts == []

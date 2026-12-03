@@ -124,3 +124,15 @@ async def test_times_out_a_hung_ask_and_carries_on(tmp_path: Path) -> None:
         "en": ("₹2100 per quintal", None),
         "hi": (None, "TimeoutError"),
     }
+
+
+@pytest.mark.anyio
+async def test_refuses_a_run_id_that_already_has_records(tmp_path: Path) -> None:
+    adapter = FakeAdapter()
+    await run_suite([MANDI_SESSION], adapter, tmp_path, RunId("r1"))
+
+    second_adapter = FakeAdapter()
+    with pytest.raises(FileExistsError, match="already exists"):
+        await run_suite([MANDI_SESSION], second_adapter, tmp_path, RunId("r1"))
+
+    assert second_adapter.requests == []

@@ -1,0 +1,89 @@
+# Facilities near a place. Each session is served by the mock row in its
+# tags, in mockdata/facility.yaml.
+
+- id: s-facility-01
+  category: facility
+  tags: [good, smoke, mock:facility-01]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "Where can I hire a tractor near Nashik?"
+    hi: "नासिक के पास ट्रैक्टर किराए पर कहाँ मिलेगा?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "9000001101" }
+
+- id: s-facility-02
+  category: facility
+  tags: [good, mock:facility-02]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "What is the phone number of the Krishi Vigyan Kendra in Jalna?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "9000001201" }
+
+- id: s-facility-03
+  category: facility
+  tags: [good, mock:facility-03]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "Is there warehouse space free in Latur to store my soybean?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "1200" }
+
+- id: s-facility-04
+  category: facility
+  tags: [good, mock:facility-04]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "Where can I get my soil tested in Sangli?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "9000001401" }
+
+- id: s-facility-05
+  category: facility
+  tags: [yellow, mock:facility-06]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "Give me the phone number of a custom hiring centre in Akola."
+  checks:
+    - { type: kind, value: answer }
+    - { type: not_contains, value: "90000" }
+
+- id: s-facility-06
+  category: facility
+  tags: [yellow, mock:facility-08]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "Can I store my onions in a warehouse in Nashik?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "9000001801" }
+
+- id: s-facility-07
+  category: facility
+  tags: [bad, mock:facility-10]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "Is there a soil testing lab in Washim?"
+  checks:
+    - { type: kind, value: no_answer }
+
+- id: s-facility-08
+  category: facility
+  tags: [bad, mock:facility-11]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "Where can I hire farm machinery in Jalna?"
+  checks:
+    - { type: kind, value: unavailable }

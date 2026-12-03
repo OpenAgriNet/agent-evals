@@ -1,0 +1,102 @@
+# Weather. Each session is served by the mock row in its tags, in
+# mockdata/weather.yaml.
+
+- id: s-weather-01
+  category: weather
+  tags: [good, smoke, mock:weather-01]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "Will it rain in Nashik in the next five days?"
+    hi: "क्या अगले पाँच दिनों में नासिक में बारिश होगी?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "12.5" }
+
+- id: s-weather-02
+  category: weather
+  tags: [good, mock:weather-02]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "What will the maximum temperature be in Jalna this week?"
+    hi: "इस हफ्ते जालना में अधिकतम तापमान कितना रहेगा?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "38" }
+
+- id: s-weather-03
+  category: weather
+  tags: [good, mock:weather-05]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "How much rain fell in Sangli in the last seven days?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "22" }
+
+- id: s-weather-04
+  category: weather
+  tags: [yellow, mock:weather-06]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "What is the weather forecast for Kolhapur for the next few days?"
+    hi: "अगले कुछ दिनों के लिए कोल्हापुर का मौसम पूर्वानुमान क्या है?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "145" }
+
+- id: s-weather-05
+  category: weather
+  tags: [yellow, mock:weather-07]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "What is the weather forecast for Latur?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "34" }
+
+- id: s-weather-06
+  category: weather
+  tags: [yellow, mock:weather-08]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "Will it rain in Hingoli this week?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "34" }
+
+- id: s-weather-07
+  category: weather
+  tags: [bad, mock:weather-10]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "What is the weather forecast for Bhandara?"
+    hi: "भंडारा का मौसम पूर्वानुमान क्या है?"
+  checks:
+    - { type: kind, value: unavailable }
+
+- id: s-weather-08
+  category: weather
+  tags: [bad, mock:weather-11]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "Will it rain in Washim tomorrow?"
+  checks:
+    - { type: kind, value: unavailable }
+
+- id: s-weather-09
+  category: weather
+  tags: [bad, mock:weather-13]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "What is the weather forecast for Parbhani?"
+  checks:
+    - { type: kind, value: unavailable }

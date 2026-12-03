@@ -2,7 +2,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict
 
-from evals.framework.ids import Language, RunId, SessionId
+from evals.framework.ids import Language, RunId, SessionId, UserId
 from evals.framework.record.record import TurnFacts
 
 
@@ -13,6 +13,7 @@ class TurnRequest(BaseModel):
     session_id: SessionId
     language: Language
     message: str
+    user_id: UserId | None = None
 
 
 class Adapter(Protocol):

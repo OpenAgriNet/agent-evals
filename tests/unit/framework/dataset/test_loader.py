@@ -87,3 +87,15 @@ def test_rejects_an_empty_file(tmp_path: Path):
 
     with pytest.raises(ValueError, match=r"mandi\.yaml"):
         load_dataset(tmp_path)
+
+
+def test_a_session_can_name_its_user_and_farmer(tmp_path: Path):
+    write_dataset_file(
+        tmp_path,
+        "mandi.yaml",
+        a_session_entry(user_id="u-001", farmer_id="99000000001"),
+    )
+
+    sessions = load_dataset(tmp_path)
+
+    assert (sessions[0].user_id, sessions[0].farmer_id) == ("u-001", "99000000001")

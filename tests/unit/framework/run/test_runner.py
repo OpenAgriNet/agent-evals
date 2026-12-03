@@ -63,3 +63,13 @@ async def test_asks_at_most_max_parallel_at_once(tmp_path: Path):
     await run_suite(sessions, adapter, tmp_path, RunId("r1"), max_parallel=2)
 
     assert adapter.peak_in_flight == 2
+
+
+@pytest.mark.anyio
+async def test_sends_the_session_user_with_each_ask(tmp_path: Path):
+    adapter = FakeAdapter()
+    session = MANDI_SESSION.model_copy(update={"user_id": "u-001"})
+
+    await run_suite([session], adapter, tmp_path, RunId("r1"))
+
+    assert {request.user_id for request in adapter.requests} == {"u-001"}

@@ -1,4 +1,5 @@
 import logging
+import re
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Literal
@@ -11,6 +12,8 @@ from evals.framework.record.record import Record
 from evals.framework.record.store import read_records
 
 logger = logging.getLogger(__name__)
+
+THOUSANDS_SEPARATOR = re.compile(r"(?<=\d),(?=\d)")
 
 type Label = Literal["pass", "fail", "not_available"]
 type ScoreFn = Callable[[Record, Check], Score]
@@ -65,13 +68,49 @@ def score_contains(record: Record, check: Check) -> Score:
     if reply is None:
         return build_score(record, check, label="not_available", reason="no reply")
 
-    is_found = check.value in reply
+    is_found = has_value(reply, check.value)
     return build_score(
         record,
         check,
         label="pass" if is_found else "fail",
         reason=f"reply {'has' if is_found else 'lacks'} {check.value!r}",
     )
+
+
+def score_not_contains(record: Record, check: Check) -> Score:
+    reply = record.facts.reply
+    if reply is None:
+        return build_score(record, check, label="not_available", reason="no reply")
+
+    is_found = has_value(reply, check.value)
+    return build_score(
+        record,
+        check,
+        label="fail" if is_found else "pass",
+        reason=f"reply {'has' if is_found else 'lacks'} {check.value!r}",
+    )
+
+
+def score_kind(record: Record, check: Check) -> Score:
+    kind = record.facts.kind
+    if kind is None:
+        return build_score(record, check, label="not_available", reason="no kind")
+
+    return build_score(
+        record,
+        check,
+        label="pass" if kind == check.value else "fail",
+        reason=f"reply kind is {kind!r}",
+    )
+
+
+def has_value(reply: str, value: str) -> bool:
+    return drop_thousands_separators(value) in drop_thousands_separators(reply)
+
+
+def drop_thousands_separators(text: str) -> str:
+    # "3,679" and "3679" are the same number. Indian grouping ("1,23,456") too.
+    return THOUSANDS_SEPARATOR.sub("", text)
 
 
 def build_score(record: Record, check: Check, *, label: Label, reason: str) -> Score:
@@ -84,4 +123,8 @@ def build_score(record: Record, check: Check, *, label: Label, reason: str) -> S
     )
 
 
-CHECKS: Mapping[str, ScoreFn] = {"contains": score_contains}
+CHECKS: Mapping[str, ScoreFn] = {
+    "contains": score_contains,
+    "not_contains": score_not_contains,
+    "kind": score_kind,
+}

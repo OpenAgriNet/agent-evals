@@ -66,3 +66,49 @@ def test_skips_a_record_whose_session_left_the_dataset(
     (warning,) = caplog.records
     assert warning.levelname == "WARNING"
     assert vars(warning)["session_ids"] == ["s-32"]
+
+
+def mark_one(tmp_path: Path, check: Check, facts: TurnFacts) -> str:
+    save_record(tmp_path, A_RECORD.model_copy(update={"facts": facts}))
+    session = MANDI_SESSION.model_copy(update={"checks": [check]})
+    (score,) = mark([session], tmp_path, A_RECORD.run_id)
+    return score.label
+
+
+def test_contains_ignores_thousands_separators(tmp_path: Path) -> None:
+    label = mark_one(
+        tmp_path,
+        Check(type="contains", value="3679"),
+        TurnFacts(reply="Potato is ₹3,679 a quintal."),
+    )
+
+    assert label == "pass"
+
+
+def test_not_contains_fails_when_the_reply_has_the_value(tmp_path: Path) -> None:
+    label = mark_one(
+        tmp_path,
+        Check(type="not_contains", value="GRV-"),
+        TurnFacts(reply="Your grievance GRV-1001 is filed."),
+    )
+
+    assert label == "fail"
+
+
+@pytest.mark.parametrize(
+    ("kind", "expected"), [("answer", "pass"), ("no_answer", "fail")]
+)
+def test_kind_compares_the_kind_of_reply(
+    tmp_path: Path, kind: str, expected: str
+) -> None:
+    label = mark_one(
+        tmp_path, Check(type="kind", value="answer"), TurnFacts(reply="…", kind=kind)
+    )
+
+    assert label == expected
+
+
+def test_kind_is_not_available_when_the_adapter_cannot_tell(tmp_path: Path) -> None:
+    label = mark_one(tmp_path, Check(type="kind", value="answer"), TurnFacts(reply="…"))
+
+    assert label == "not_available"

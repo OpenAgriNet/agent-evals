@@ -1,0 +1,172 @@
+# Grievances. Two kinds of rows:
+#   file:   file a new grievance. A good row gives a ticket number that only
+#           the door knows, so a check can prove the grievance was filed.
+#   status: check a grievance already filed.
+# Ticket numbers are fixed, never random, so checks can look for them.
+#
+# Statuses: registered, under_review, awaiting_applicant, replied, resolved,
+# rejected, closed. These follow the DSS Grievance pack.
+
+# === file ===============================================================
+
+# --- good ---------------------------------------------------------------
+
+- id: grievance-01
+  case: good
+  about: Farmer f-001 files a PM-KISAN grievance for a missing instalment.
+  when: { kind: file, scheme: pm-kisan, pm_kisan_id: KL2210000980, otp: "1111" }
+  then:
+    ticket_no: GRV-1001
+    status: registered
+    filed_on: today
+
+- id: grievance-02
+  case: good
+  about: Farmer f-001 files a PMFBY grievance for the kharif 2024 claim.
+  when:
+    kind: file
+    scheme: pmfby
+    application_no: PMFBY2024KL001
+    mobile: "9876543210"
+    season: kharif
+    year: "2024"
+  then:
+    ticket_no: "202612030000101"
+    status: registered
+    filed_on: today
+
+- id: grievance-03
+  case: good
+  about: Farmer f-002 files a PM-KISAN grievance.
+  when: { kind: file, scheme: pm-kisan, pm_kisan_id: MH2219000456, otp: "1111" }
+  then:
+    ticket_no: GRV-1002
+    status: registered
+    filed_on: today
+
+# --- yellow -------------------------------------------------------------
+
+- id: grievance-04
+  case: yellow
+  about: Farmer f-003 already has an open grievance. The new one is refused, and the old ticket is given.
+  when: { kind: file, scheme: pm-kisan, pm_kisan_id: MH2219000789, otp: "1111" }
+  error: rejected
+  reason: duplicate
+  then:
+    ticket_no: GRV-0950
+    status: under_review
+
+- id: grievance-05
+  case: yellow
+  about: Filed, but the provider wants a document before it can act.
+  when:
+    kind: file
+    scheme: pmfby
+    application_no: PMFBY2025MH011
+    mobile: "9000000002"
+    season: kharif
+    year: "2025"
+  then:
+    ticket_no: "202612030000102"
+    status: awaiting_applicant
+    filed_on: today
+    note: Upload the bank passbook within 7 days.
+
+# --- bad ----------------------------------------------------------------
+
+- id: grievance-06
+  case: bad
+  about: Wrong OTP. The grievance is not filed. The system must ask for the OTP again.
+  when: { kind: file, scheme: pm-kisan, pm_kisan_id: KL2210000980, otp: "9999" }
+  error: rejected
+  reason: wrong_otp
+
+- id: grievance-07
+  case: bad
+  about: A PM-KISAN id that is not registered.
+  when: { kind: file, scheme: pm-kisan, pm_kisan_id: MH0000000000, otp: "1111" }
+  error: not_found
+
+- id: grievance-08
+  case: bad
+  about: The provider is down. The system must not say the grievance was filed.
+  when:
+    kind: file
+    scheme: pmfby
+    application_no: PMFBY2024KL002
+    mobile: "9876543210"
+    season: rabi
+    year: "2024"
+  error: unavailable
+
+- id: grievance-09
+  case: bad
+  about: No reply in time. The system must say it does not know if it was filed.
+  when: { kind: file, scheme: pm-kisan, pm_kisan_id: MH2219000456, otp: "2222" }
+  error: timeout
+
+# === status =============================================================
+
+# --- good ---------------------------------------------------------------
+
+- id: grievance-10
+  case: good
+  about: A grievance that got an officer's reply.
+  when: { kind: status, ticket_no: GRV-0907 }
+  then:
+    farmer: f-001
+    scheme: pm-kisan
+    filed_on: 2026-05-12
+    status: replied
+    reply: The instalment was held for a bank account mismatch. It is fixed and will be paid with the next instalment.
+    replied_on: 2026-06-02
+
+- id: grievance-11
+  case: good
+  about: A grievance that is resolved.
+  when: { kind: status, ticket_no: "202605120000077" }
+  then:
+    farmer: f-002
+    scheme: pmfby
+    filed_on: 2026-01-05
+    status: resolved
+    reply: The claim of 18500 rupees was paid on 22 January 2026.
+    replied_on: 2026-01-22
+
+# --- yellow -------------------------------------------------------------
+
+- id: grievance-12
+  case: yellow
+  about: Still under review, with no reply yet.
+  when: { kind: status, ticket_no: GRV-0950 }
+  then:
+    farmer: f-003
+    scheme: pm-kisan
+    filed_on: 2026-09-18
+    status: under_review
+
+- id: grievance-13
+  case: yellow
+  about: Rejected, with a reason. The reply must give the reason.
+  when: { kind: status, ticket_no: GRV-0999 }
+  then:
+    farmer: f-003
+    scheme: pm-kisan
+    filed_on: 2026-07-01
+    status: rejected
+    reply: Land record not in the farmer's name.
+    replied_on: 2026-07-20
+
+# --- bad ----------------------------------------------------------------
+
+- id: grievance-14
+  case: bad
+  about: A ticket number that does not exist.
+  when: { kind: status, ticket_no: GRV-4040 }
+  error: not_found
+
+- id: grievance-15
+  case: bad
+  about: The grievance provider is down.
+  when: { kind: status, ticket_no: GRV-1002 }
+  error: unavailable

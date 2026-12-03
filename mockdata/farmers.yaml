@@ -1,0 +1,55 @@
+# The made-up farmers the questions talk about. Other files point to them by
+# `farmer`. A question carries `user_id` and `farmer_id`, so it looks like a
+# real request.
+#
+# f-001 is the farmer in the old eval repo's mock server (oan-evaluation).
+# Keep its facts the same, so bharat-oan-agent gets the same answers.
+
+- farmer: f-001
+  user_id: u-001
+  farmer_id: "99000000001"
+  name: Ravi Kumar
+  mobile: "9876543210"
+  language: ml
+  place: { state: Kerala, district: Ernakulam, village: Edappally }
+  land: { survey_no: 156/2B, area_ha: 1.3 }
+  crops: [tapioca, cotton]
+  pm_kisan_id: KL2210000980
+  otp: "1111"
+
+- farmer: f-002
+  user_id: u-002
+  farmer_id: "99000000002"
+  name: Sunita Patil
+  mobile: "9000000002"
+  language: mr
+  place: { state: Maharashtra, district: Nashik, village: Pimpalgaon Baswant }
+  land: { survey_no: 212/1, area_ha: 2.0 }
+  crops: [onion, grapes, soybean]
+  pm_kisan_id: MH2219000456
+  otp: "1111"
+
+- farmer: f-003
+  user_id: u-003
+  farmer_id: "99000000003"
+  name: Ramesh Jadhav
+  mobile: "9000000003"
+  language: hi
+  place: { state: Maharashtra, district: Jalna, village: Badnapur }
+  land: { survey_no: 48, area_ha: 1.6 }
+  crops: [cotton, soybean]
+  pm_kisan_id: MH2219000789
+  otp: "1111"
+  # A farmer whose records are not in order: eKYC pending, a grievance already
+  # open. Used by the yellow rows.
+
+# Known to no provider. Used by the not_found rows.
+- farmer: f-404
+  user_id: u-404
+  farmer_id: "99000000404"
+  name: Unknown Farmer
+  mobile: "9000000404"
+  language: hi
+  place: { state: Maharashtra, district: Akola }
+  pm_kisan_id: MH0000000000
+  otp: "1111"

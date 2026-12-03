@@ -1,0 +1,30 @@
+# Districts the facts name, with a point inside each, as [lon, lat]. A door
+# asked by a point picks the nearest district within 0.5 degrees.
+# The Maharashtra points match the DSS mock network.
+
+- district: Nashik
+  point: [74.070699, 20.259820]
+- district: Jalna
+  point: [75.980338, 19.807495]
+- district: Akola
+  point: [77.056016, 20.748005]
+- district: Sangli
+  point: [74.767913, 17.113762]
+- district: Kolhapur
+  point: [74.158638, 16.471481]
+- district: Latur
+  point: [76.759511, 18.373766]
+- district: Hingoli
+  point: [77.100455, 19.637480]
+- district: Jalgaon
+  point: [75.487940, 20.932545]
+- district: Bhandara
+  point: [79.763152, 21.115620]
+- district: Washim
+  point: [77.216372, 20.234103]
+- district: Parbhani
+  point: [76.776, 19.268]
+- district: Ernakulam
+  point: [76.299, 9.981]
+- district: South Andaman
+  point: [92.7265, 11.6234]

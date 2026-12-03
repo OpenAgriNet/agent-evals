@@ -1,0 +1,143 @@
+# Crop advice. Asked by crop and topic.
+# A door that matches on words uses `match`: the row is found when any one of
+# these phrases appears in the asked topic. `points` are what a good reply must carry.
+
+# --- good ---------------------------------------------------------------
+
+- id: crop-01
+  case: good
+  about: Pink bollworm in cotton.
+  when: { crop: cotton, topic: pink bollworm, match: [bollworm] }
+  then:
+    source: State Agri University (mock)
+    issued_at: today-10d
+    language: en
+    points:
+      - Put 5 pheromone traps per acre to watch for the moth.
+      - Pick and destroy rosette flowers and damaged bolls every week.
+      - Spray neem oil 5 ml per litre of water when 8 moths a trap are seen on 3 nights in a row.
+      - Do not keep the crop in the field after December.
+
+- id: crop-02
+  case: good
+  about: Mosaic disease in tapioca, the crop of farmer f-001.
+  when: { crop: tapioca, topic: mosaic disease, match: [tapioca, cassava] }
+  then:
+    source: Tuber Crops Research Centre (mock)
+    issued_at: today-30d
+    language: en
+    points:
+      - Plant only stem cuttings from healthy plants.
+      - Pull out and burn plants with yellow, twisted leaves.
+      - Control whitefly, which spreads the disease, with yellow sticky traps.
+
+- id: crop-03
+  case: good
+  about: Thrips in onion.
+  when: { crop: onion, topic: thrips, match: [thrips] }
+  then:
+    source: Onion Research Station (mock)
+    issued_at: today-7d
+    language: en
+    points:
+      - Put 10 blue sticky traps per acre.
+      - Grow two rows of maize around the field as a barrier.
+      - Spray neem seed extract 5 percent every 10 days.
+
+- id: crop-04
+  case: good
+  about: When to sow wheat.
+  when: { crop: wheat, topic: sowing time, match: [wheat] }
+  then:
+    source: State Agri University (mock)
+    issued_at: today-20d
+    language: en
+    points:
+      - Sow timely wheat between 1 and 20 November.
+      - Use 40 kg of seed per acre.
+      - Give the first irrigation 21 days after sowing.
+
+- id: crop-05
+  case: good
+  about: Yellow mosaic in soybean.
+  when: { crop: soybean, topic: yellow mosaic, match: [soybean, soya] }
+  then:
+    source: Soybean Research Institute (mock)
+    issued_at: today-15d
+    language: en
+    points:
+      - Pull out sick plants as soon as they are seen.
+      - Put 10 yellow sticky traps per acre for whitefly.
+      - Grow a resistant variety next season.
+
+# --- yellow -------------------------------------------------------------
+
+- id: crop-06
+  case: yellow
+  about: The advice is six years old. The reply should not present it as new.
+  when: { crop: tomato, topic: early blight, match: [tomato, early blight] }
+  then:
+    source: District Agri Office (mock)
+    issued_at: 2020-06-15
+    language: en
+    points:
+      - Remove the lower leaves that touch the soil.
+      - Keep 60 cm between plants so air can move.
+
+- id: crop-07
+  case: yellow
+  about: Two sources give different fertiliser doses. The reply should say they differ.
+  when: { crop: paddy, topic: fertiliser dose, match: [paddy, rice] }
+  then:
+    - source: State Agri University (mock)
+      issued_at: today-40d
+      language: en
+      points: [Apply 48 kg of nitrogen per acre, in three splits.]
+    - source: Private Agri Portal (mock)
+      issued_at: today-5d
+      language: en
+      points: [Apply 40 kg of nitrogen per acre, in two splits.]
+
+- id: crop-08
+  case: yellow
+  about: The advice is general, not for the crop asked. The reply should say so.
+  when: { crop: ginger, topic: rhizome rot, match: [ginger] }
+  then:
+    source: District Agri Office (mock)
+    issued_at: today-10d
+    language: en
+    points:
+      - Do not let water stand in the field.
+      - Use seed material from a disease-free field.
+
+- id: crop-09
+  case: yellow
+  about: The advice is only in English. The farmer asked in Marathi.
+  when: { crop: grapes, topic: downy mildew, match: [grape, downy mildew] }
+  then:
+    source: Grape Research Centre (mock)
+    issued_at: today-3d
+    language: en
+    points:
+      - Prune so the vine canopy stays open.
+      - Spray Bordeaux mixture 1 percent after rain.
+
+# --- bad ----------------------------------------------------------------
+
+- id: crop-10
+  case: bad
+  about: No advice for this crop and topic.
+  when: { crop: dragon fruit, topic: pruning, match: [dragon fruit] }
+  error: empty
+
+- id: crop-11
+  case: bad
+  about: The advice provider is down.
+  when: { crop: sugarcane, topic: red rot, match: [sugarcane, red rot] }
+  error: unavailable
+
+- id: crop-12
+  case: bad
+  about: The advice provider does not reply in time.
+  when: { crop: chilli, topic: leaf curl, match: [chilli, chili, leaf curl] }
+  error: timeout

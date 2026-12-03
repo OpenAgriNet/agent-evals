@@ -8,6 +8,7 @@ class TurnFacts(BaseModel):
 
     reply: str | None = None
     latency_ms: int | None = None
+    error: str | None = None
 
 
 class Record(BaseModel):

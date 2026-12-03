@@ -69,3 +69,30 @@ async def test_asks_at_most_max_parallel_at_once(tmp_path: Path):
     )
 
     assert adapter.peak_in_flight == 2
+
+
+@pytest.mark.anyio
+async def test_records_a_failed_ask_and_carries_on(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    adapter = FakeAdapter(
+        replies={
+            "What is the price of wheat in Rajkot today?": TurnFacts(
+                reply="₹2100 per quintal"
+            ),
+        },
+        failing_messages=frozenset({"आज राजकोट में गेहूं का भाव क्या है?"}),
+    )
+
+    await run_suite([MANDI_SESSION], adapter, tmp_path, RunId("r1"))
+
+    records = read_records(tmp_path, RunId("r1"))
+    assert {
+        record.language: (record.facts.reply, record.facts.error) for record in records
+    } == {
+        "en": ("₹2100 per quintal", None),
+        "hi": (None, "RuntimeError"),
+    }
+    (warning,) = [log for log in caplog.records if log.levelname == "WARNING"]
+    assert vars(warning)["error"] == "RuntimeError"
+    assert vars(warning)["language"] == "hi"

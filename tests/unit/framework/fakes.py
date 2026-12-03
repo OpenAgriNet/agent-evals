@@ -8,21 +8,26 @@ from evals.framework.run.adapter import TurnRequest
 
 class FakeAdapter:
     """Answers each message from `replies`, with no reply when it has none.
-    Raises for each message in `failing_messages`. Keeps each request it got."""
+    Raises for each message in `failing_messages`. Takes far longer than any
+    test timeout for each one in `hanging_messages`. Keeps each request it got."""
 
     def __init__(
         self,
         replies: Mapping[str, TurnFacts] | None = None,
         failing_messages: frozenset[str] = frozenset(),
+        hanging_messages: frozenset[str] = frozenset(),
     ) -> None:
         self.replies = replies or {}
         self.failing_messages = failing_messages
+        self.hanging_messages = hanging_messages
         self.requests: list[TurnRequest] = []
 
     async def ask(self, turn: TurnRequest) -> TurnFacts:
         self.requests.append(turn)
         if turn.message in self.failing_messages:
             raise RuntimeError("the system broke")
+        if turn.message in self.hanging_messages:
+            await anyio.sleep(1)
         return self.replies.get(turn.message, TurnFacts())
 
 

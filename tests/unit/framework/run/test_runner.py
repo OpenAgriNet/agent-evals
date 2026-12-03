@@ -96,3 +96,31 @@ async def test_records_a_failed_ask_and_carries_on(
     (warning,) = [log for log in caplog.records if log.levelname == "WARNING"]
     assert vars(warning)["error"] == "RuntimeError"
     assert vars(warning)["language"] == "hi"
+
+
+@pytest.mark.anyio
+async def test_times_out_a_hung_ask_and_carries_on(tmp_path: Path) -> None:
+    adapter = FakeAdapter(
+        replies={
+            "What is the price of wheat in Rajkot today?": TurnFacts(
+                reply="₹2100 per quintal"
+            ),
+        },
+        hanging_messages=frozenset({"आज राजकोट में गेहूं का भाव क्या है?"}),
+    )
+
+    await run_suite(
+        [MANDI_SESSION],
+        adapter,
+        tmp_path,
+        RunId("r1"),
+        run_settings=RunSettings(ask_timeout_seconds=0.01),
+    )
+
+    records = read_records(tmp_path, RunId("r1"))
+    assert {
+        record.language: (record.facts.reply, record.facts.error) for record in records
+    } == {
+        "en": ("₹2100 per quintal", None),
+        "hi": (None, "TimeoutError"),
+    }

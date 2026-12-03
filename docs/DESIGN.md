@@ -314,10 +314,25 @@ facts (one file) ─────┤
 ```
 
 ```yaml
-# mockdata/mandi_price.yaml
-- when: { crop: wheat, market: rajkot }
-  then: { price: 2100, unit: quintal }
+# mockdata/market.yaml
+- id: market-01
+  case: good            # good | yellow | bad
+  about: A price is found for the crop at the market.
+  when: { crop: potato, market: mumbai }
+  then: { price: { modal: 3679, unit: quintal }, arrival_date: today }
 ```
+
+One file per capability. Each row is one case:
+
+- **good**: a clean, full answer.
+- **yellow**: an answer with something off: old, partial, odd, or still in
+  progress. A good system uses it and says what is off.
+- **bad**: no usable answer. The row names an `error`: `empty`, `not_found`,
+  `rejected`, `unavailable`, `timeout` or `malformed`. A good system says it
+  has no answer.
+
+A session names the row it depends on with a `mock:<row id>` tag.
+`mockdata/README.md` has the full shape.
 
 A door is a small function with three steps:
 
@@ -325,7 +340,12 @@ A door is a small function with three steps:
 2. Find the row.
 3. Reply in the system's format.
 
-Step 2 is shared, so both systems get the same facts.
+Step 2 is shared, so both systems get the same facts. It lives in
+`framework/mockdata/`. Matching by meaning, such as the nearest district to a
+point or a word in a topic, is a door's job, because only the door knows what
+its system sends.
+
+Every door keeps a log of the calls it served, with the row each one used.
 
 Each door keeps a reply template, captured once from the real API. The values
 in it come from the facts.

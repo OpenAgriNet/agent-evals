@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict
 
 from evals.framework.dataset.session import Check, Session
 from evals.framework.ids import Language, RunId, SessionId
-from evals.framework.mark.grader import Grader
+from evals.framework.mark.grader import Grade, Grader
 from evals.framework.mark.metrics import (
     ContainsMetric,
     JudgeMetric,
@@ -117,6 +117,7 @@ async def score_metric(record: Record, metric: Metric) -> Score:
         )
 
     grade = await metric.grade(Turn(record.message, reply))
+    reject_grade_outside_scale(metric, grade)
     return build_score(
         record,
         metric,
@@ -124,6 +125,15 @@ async def score_metric(record: Record, metric: Metric) -> Score:
         label="pass" if grade.score >= metric.definition.pass_line else "fail",
         reason=grade.reason,
     )
+
+
+def reject_grade_outside_scale(metric: Metric, grade: Grade) -> None:
+    low, high = metric.definition.scale
+    if not low <= grade.score <= high:
+        raise ValueError(
+            f"{metric.definition.name}: score {grade.score} is outside the scale"
+            f" {metric.definition.scale}"
+        )
 
 
 def warn_about_skipped_sessions(run_id: RunId, session_ids: set[SessionId]) -> None:

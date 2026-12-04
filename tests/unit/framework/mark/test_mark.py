@@ -33,6 +33,13 @@ A_RECORD = Record(
 )
 
 
+ACCURACY = MetricDefinition(
+    name="accuracy",
+    scale=(1, 4),
+    pass_line=3,
+    rubric="Score 4: answers every part of the question.",
+)
+
 @pytest.mark.anyio
 async def test_mark_able_to_run_deterministic_check(tmp_path: Path) -> None:
     save_record(tmp_path, A_RECORD)
@@ -116,12 +123,6 @@ async def test_judge_is_not_asked_without_a_reply(tmp_path: Path) -> None:
 @pytest.mark.anyio
 async def test_scores_every_record_on_the_chosen_metrics(tmp_path: Path) -> None:
     save_record(tmp_path, A_RECORD)
-    accuracy = MetricDefinition(
-        name="accuracy",
-        scale=(1, 4),
-        pass_line=3,
-        rubric="Score 4: answers every part of the question.",
-    )
     grader = FakeGrader(Grade(score=3, reason="misses the date"))
 
     scores = await mark(
@@ -129,7 +130,7 @@ async def test_scores_every_record_on_the_chosen_metrics(tmp_path: Path) -> None
         tmp_path,
         A_RECORD.run_id,
         grader=grader,
-        metric_definitions=[accuracy],
+        metric_definitions=[ACCURACY],
     )
 
     (accuracy_score,) = [score for score in scores if score.metric == "accuracy"]
@@ -139,3 +140,19 @@ async def test_scores_every_record_on_the_chosen_metrics(tmp_path: Path) -> None
     assert "Score 4: answers every part of the question." in prompt
     assert "What is the price of wheat in Rajkot today?" in prompt
     assert "2100 per quintal" in prompt
+
+
+@pytest.mark.anyio
+async def test_reject_grade_score_outside_of_scale(tmp_path: Path) -> None:
+    save_record(tmp_path, A_RECORD)
+
+    grader = FakeGrader(Grade(score=7, reason="misses the date"))
+
+    with pytest.raises(ValueError, match=r"accuracy.*7"):
+        await mark(
+            [MANDI_SESSION],
+            tmp_path,
+            A_RECORD.run_id,
+            grader=grader,
+            metric_definitions=[ACCURACY],
+        )

@@ -40,6 +40,7 @@ ACCURACY = MetricDefinition(
     rubric="Score 4: answers every part of the question.",
 )
 
+
 @pytest.mark.anyio
 async def test_mark_able_to_run_deterministic_check(tmp_path: Path) -> None:
     save_record(tmp_path, A_RECORD)

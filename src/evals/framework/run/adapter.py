@@ -16,4 +16,7 @@ class TurnRequest(BaseModel):
 
 
 class Adapter(Protocol):
+    """Returns an error it understands in TurnFacts, or raises. The runner
+    records either."""
+
     async def ask(self, turn: TurnRequest) -> TurnFacts: ...

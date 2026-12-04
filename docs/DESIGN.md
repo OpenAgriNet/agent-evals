@@ -280,6 +280,8 @@ Guards:
   The run checks this at the start and stops if they differ.
 - The adapter is strict. A reply it does not understand is an error, never an
   empty field.
+- One failed or hung ask never ends a run. Its record keeps the error type and
+  no reply, and marking gives it "not available".
 - The smoke suite runs after every DSS deploy, with code checks only.
 
 ## Stand-in user

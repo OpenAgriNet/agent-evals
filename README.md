@@ -22,6 +22,16 @@ uv sync
 uv run pytest
 ```
 
+## The judge model
+
+Some checks are marked by a judge model. Pick one with its model name, such as
+`openai:gpt-5.4-mini`, `azure:<deployment>` or `ollama:gemma3`.
+
+1. Copy `.env.example` to `.env`, and fill in the keys for that judge.
+2. Load it with each command: `uv run --env-file .env <command>`.
+
+Tests never call a model, so `uv run pytest` needs no keys.
+
 ## Read next
 
 - [`docs/DESIGN.md`](./docs/DESIGN.md) — the design.

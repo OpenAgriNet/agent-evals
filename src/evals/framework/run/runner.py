@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict
 from evals.framework.dataset.session import Session
 from evals.framework.ids import RunId
 from evals.framework.record.record import Record, TurnFacts
-from evals.framework.record.store import save_record
+from evals.framework.record.store import reject_a_used_run_id, save_record
 from evals.framework.run.adapter import Adapter, TurnRequest
 
 logger = logging.getLogger(__name__)
@@ -53,6 +53,7 @@ async def run_suite(
     *,
     run_settings: RunSettings = DEFAULT_RUN_SETTINGS,
 ) -> None:
+    reject_a_used_run_id(root, run_id)
     limiter = CapacityLimiter(run_settings.max_parallel)
 
     async def ask_and_save(turn_request: TurnRequest) -> None:

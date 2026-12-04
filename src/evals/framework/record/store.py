@@ -11,6 +11,13 @@ def save_record(root: Path, record: Record) -> None:
         f.write(record.model_dump_json())
 
 
+def reject_a_used_run_id(root: Path, run_id: RunId) -> None:
+    if records_folder(root, run_id).exists():
+        raise FileExistsError(
+            f"Run {run_id} already exists in {root}. Use a new run id."
+        )
+
+
 def read_records(root: Path, run_id: RunId) -> list[Record]:
     files = sorted(records_folder(root, run_id).glob("*.json"))
     if not files:

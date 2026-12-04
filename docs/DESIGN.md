@@ -535,6 +535,9 @@ To revisit during implementation:
 - Citation and language quality: keep each prompt only if it agrees with a
   person.
 - Tool call quality: drop it. We mark the reply, not the path.
+- Mark: a judge error on one reply stops the marking today. Should it give
+  that score "not available" instead? Decide once a real judge shows how it
+  fails, for example a safety filter on one reply.
 
 ## Later
 

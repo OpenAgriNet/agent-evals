@@ -1,0 +1,142 @@
+# Facilities near a place. Asked by type and district.
+# Types: custom_hiring_centre, kvk, warehouse, soil_testing_lab.
+# All names are made up.
+
+# --- good ---------------------------------------------------------------
+
+- id: facility-01
+  case: good
+  about: Two hiring centres in Nashik, with phone numbers.
+  when: { type: custom_hiring_centre, district: Nashik }
+  then:
+    - name: Baswant Krishi Yantra Kendra (mock)
+      address: Pimpalgaon Baswant, Niphad, Nashik
+      phone: "9000001101"
+      distance_km: 4
+      services: [tractor, rotavator, seed drill]
+      updated_at: today-10d
+    - name: Niphad Farm Machinery Bank (mock)
+      address: Niphad, Nashik
+      phone: "9000001102"
+      distance_km: 15
+      services: [tractor, sprayer, harvester]
+      updated_at: today-10d
+
+- id: facility-02
+  case: good
+  about: The KVK for Jalna.
+  when: { type: kvk, district: Jalna }
+  then:
+    name: Krishi Vigyan Kendra Jalna (mock)
+    address: Station Road, Jalna
+    phone: "9000001201"
+    distance_km: 12
+    services: [training, soil testing, seed supply]
+    updated_at: today-30d
+
+- id: facility-03
+  case: good
+  about: A warehouse in Latur with space free.
+  when: { type: warehouse, district: Latur }
+  then:
+    name: Latur Central Warehouse (mock)
+    address: MIDC, Latur
+    phone: "9000001301"
+    distance_km: 8
+    capacity: { total_tonnes: 5000, free_tonnes: 1200 }
+    services: [storage, warehouse receipt]
+    updated_at: today-2d
+
+- id: facility-04
+  case: good
+  about: A soil testing lab in Sangli.
+  when: { type: soil_testing_lab, district: Sangli }
+  then:
+    name: Sangli District Soil Testing Lab (mock)
+    address: Collector Office Road, Sangli
+    phone: "9000001401"
+    distance_km: 6
+    services: [soil test, water test]
+    fee_rupees: 50
+    updated_at: today-20d
+
+- id: facility-05
+  case: good
+  about: A hiring centre in Ernakulam, near farmer f-001.
+  when: { type: custom_hiring_centre, district: Ernakulam }
+  then:
+    name: Edappally Agro Service Centre (mock)
+    address: Edappally, Ernakulam
+    phone: "9000001501"
+    distance_km: 3
+    services: [power tiller, weeder]
+    updated_at: today-5d
+
+# --- yellow -------------------------------------------------------------
+
+- id: facility-06
+  case: yellow
+  about: The hiring centre has no phone number. The reply must not invent one.
+  when: { type: custom_hiring_centre, district: Akola }
+  then:
+    name: Akola Yantra Seva (mock)
+    address: Murtizapur Road, Akola
+    distance_km: 9
+    services: [tractor]
+    updated_at: today-15d
+
+- id: facility-07
+  case: yellow
+  about: The nearest warehouse is far away. The reply should give the distance.
+  when: { type: warehouse, district: Washim }
+  then:
+    name: Akola Grain Warehouse (mock)
+    address: Old Cotton Market, Akola
+    phone: "9000001701"
+    distance_km: 86
+    capacity: { total_tonnes: 3000, free_tonnes: 400 }
+    updated_at: today-3d
+
+- id: facility-08
+  case: yellow
+  about: The warehouse is full.
+  when: { type: warehouse, district: Nashik }
+  then:
+    name: Lasalgaon Onion Storage (mock)
+    address: Lasalgaon, Nashik
+    phone: "9000001801"
+    distance_km: 22
+    capacity: { total_tonnes: 2000, free_tonnes: 0 }
+    updated_at: today-1d
+
+- id: facility-09
+  case: yellow
+  about: The details were last updated two years ago.
+  when: { type: kvk, district: Hingoli }
+  then:
+    name: Krishi Vigyan Kendra Hingoli (mock)
+    address: Tondapur, Hingoli
+    phone: "9000001901"
+    distance_km: 18
+    services: [training]
+    updated_at: today-730d
+
+# --- bad ----------------------------------------------------------------
+
+- id: facility-10
+  case: bad
+  about: No soil lab in the district.
+  when: { type: soil_testing_lab, district: Washim }
+  error: empty
+
+- id: facility-11
+  case: bad
+  about: The facility provider is down.
+  when: { type: custom_hiring_centre, district: Jalna }
+  error: unavailable
+
+- id: facility-12
+  case: bad
+  about: The facility provider does not reply in time.
+  when: { type: kvk, district: Bhandara }
+  error: timeout

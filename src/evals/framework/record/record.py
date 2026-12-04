@@ -1,6 +1,14 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
 
-from evals.framework.ids import Language, RunId, SessionId
+from evals.framework.ids import Language, RunId, SessionId, UserId
+
+# What the reply did, in words no system owns. Each adapter maps its own
+# statuses onto these.
+type ReplyKind = Literal[
+    "answer", "partial", "no_answer", "asks_input", "refusal", "unavailable"
+]
 
 
 class TurnFacts(BaseModel):
@@ -8,6 +16,7 @@ class TurnFacts(BaseModel):
 
     reply: str | None = None
     latency_ms: int | None = None
+    kind: ReplyKind | None = None
 
 
 class Record(BaseModel):
@@ -17,4 +26,5 @@ class Record(BaseModel):
     session_id: SessionId
     language: Language
     message: str
+    user_id: UserId | None = None
     facts: TurnFacts

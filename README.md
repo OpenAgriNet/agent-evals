@@ -24,6 +24,7 @@ uv run pytest
 
 ## Read next
 
+- [`docs/RUNNING.md`](./docs/RUNNING.md) — run the dataset against the DSS.
 - [`docs/DESIGN.md`](./docs/DESIGN.md) — the design.
 - [`AGENTS.md`](./AGENTS.md) — how the repo is laid out and how to work in it.
 - [`CONVENTIONS.md`](./CONVENTIONS.md) — naming, commits, pull requests.

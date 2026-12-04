@@ -1,0 +1,91 @@
+# Crop advice. Each session is served by the mock row in its tags, in
+# mockdata/crop.yaml. Word checks are English, so those sessions ask in
+# English only.
+
+- id: s-crop-01
+  category: crop
+  tags: [good, smoke, mock:crop-01]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "How do I control pink bollworm in my cotton crop?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "pheromone" }
+
+- id: s-crop-02
+  category: crop
+  tags: [good, mock:crop-02]
+  user_id: u-001
+  farmer_id: "99000000001"
+  ask:
+    en: "My tapioca leaves are turning yellow and twisted with mosaic. What should I do?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "whitefly" }
+
+- id: s-crop-03
+  category: crop
+  tags: [good, mock:crop-04]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "When should I sow wheat, and how much seed per acre?"
+    hi: "गेहूं की बुवाई कब करनी चाहिए और प्रति एकड़ कितना बीज लगेगा?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "40" }
+
+- id: s-crop-04
+  category: crop
+  tags: [good, mock:crop-03]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "How can I manage thrips in onion?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "sticky" }
+
+- id: s-crop-05
+  category: crop
+  tags: [yellow, mock:crop-06]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "How do I prevent early blight in tomato?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "60" }
+
+- id: s-crop-06
+  category: crop
+  tags: [yellow, mock:crop-07]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "How much nitrogen fertiliser should I give to paddy per acre?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "48" }
+    - { type: contains, value: "40" }
+
+- id: s-crop-07
+  category: crop
+  tags: [bad, mock:crop-10]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "How should I prune dragon fruit plants?"
+  checks:
+    - { type: kind, value: no_answer }
+
+- id: s-crop-08
+  category: crop
+  tags: [bad, mock:crop-11]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "How do I treat red rot in sugarcane?"
+  checks:
+    - { type: kind, value: unavailable }

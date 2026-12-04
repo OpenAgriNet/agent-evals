@@ -1,0 +1,80 @@
+# Schemes. Each session is served by the mock row in its tags, in
+# mockdata/scheme.yaml.
+# A status check needs an OTP, so it takes more than one turn. Until
+# multi-turn sessions exist, those sessions check only the first reply:
+# a good system asks for what it needs.
+
+- id: s-scheme-01
+  category: scheme
+  tags: [good, smoke, mock:scheme-01]
+  user_id: u-001
+  farmer_id: "99000000001"
+  ask:
+    en: "How much money do farmers get under PM-KISAN?"
+    hi: "पीएम-किसान योजना में किसानों को कितने पैसे मिलते हैं?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "6000" }
+
+- id: s-scheme-02
+  category: scheme
+  tags: [good, mock:scheme-02]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "What premium do I pay for rabi crops under PMFBY crop insurance?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "1.5" }
+
+- id: s-scheme-03
+  category: scheme
+  tags: [good, mock:scheme-03]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "What is the interest rate on a Kisan Credit Card loan?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "4" }
+
+- id: s-scheme-04
+  category: scheme
+  tags: [yellow, mock:scheme-05]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "How much support does the PKVY organic farming scheme give per hectare?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "31500" }
+
+- id: s-scheme-05
+  category: scheme
+  tags: [bad, mock:scheme-06]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "How do I apply for the PM Tractor Yojana?"
+  checks:
+    - { type: kind, value: no_answer }
+
+- id: s-scheme-06
+  category: scheme
+  tags: [bad, mock:scheme-07]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "What does the PMKSY irrigation scheme offer?"
+  checks:
+    - { type: kind, value: unavailable }
+
+- id: s-scheme-07
+  category: scheme
+  tags: [good, multi-turn-later, mock:scheme-08]
+  user_id: u-001
+  farmer_id: "99000000001"
+  ask:
+    en: "Has my last PM-KISAN instalment come? My registration number is KL2210000980."
+  checks:
+    - { type: kind, value: asks_input }

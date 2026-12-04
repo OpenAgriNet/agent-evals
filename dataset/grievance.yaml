@@ -1,0 +1,36 @@
+# Grievances. Filing one or checking one takes several turns: a form, then an
+# OTP. Until multi-turn sessions exist, these check only the first reply:
+# the system asks for details, and does not claim a ticket it has not got.
+# The mock rows for the later turns are in mockdata/grievance.yaml.
+
+- id: s-grievance-01
+  category: grievance
+  tags: [good, smoke, multi-turn-later, mock:grievance-01]
+  user_id: u-001
+  farmer_id: "99000000001"
+  ask:
+    en: "I want to register a grievance in PM-KISAN. I have not received my last instalment."
+    hi: "मुझे पीएम-किसान में शिकायत दर्ज करनी है। मेरी पिछली किस्त नहीं आई है।"
+  checks:
+    - { type: kind, value: asks_input }
+    - { type: not_contains, value: "GRV-" }
+
+- id: s-grievance-02
+  category: grievance
+  tags: [good, multi-turn-later, mock:grievance-02]
+  user_id: u-001
+  farmer_id: "99000000001"
+  ask:
+    en: "I want to file a PMFBY grievance. My kharif 2024 tapioca claim is still not paid."
+  checks:
+    - { type: kind, value: asks_input }
+
+- id: s-grievance-03
+  category: grievance
+  tags: [good, multi-turn-later, mock:grievance-10]
+  user_id: u-001
+  farmer_id: "99000000001"
+  ask:
+    en: "What is the status of my PM-KISAN grievance?"
+  checks:
+    - { type: kind, value: asks_input }

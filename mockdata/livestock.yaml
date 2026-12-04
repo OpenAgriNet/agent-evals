@@ -1,0 +1,93 @@
+# Animal advice. Asked by animal and topic. Same shape as crop.yaml.
+# The DSS has no livestock provider pack yet, so today it may answer
+# "no match" even for good rows. That gap is what the eval should show.
+
+# --- good ---------------------------------------------------------------
+
+- id: livestock-01
+  case: good
+  about: Lumpy skin disease in cows.
+  when: { animal: cow, topic: lumpy skin disease, match: [lumpy] }
+  then:
+    source: Animal Husbandry Department (mock)
+    issued_at: today-14d
+    language: en
+    points:
+      - Keep sick cows away from the rest of the herd.
+      - Vaccinate healthy cows over 4 months old with the goat pox vaccine.
+      - Control flies and ticks in the shed.
+      - Call the vet at 1962.
+
+- id: livestock-02
+  case: good
+  about: Milk drop in buffaloes in summer.
+  when: { animal: buffalo, topic: low milk in summer, match: [buffalo] }
+  then:
+    source: Dairy Development Board (mock)
+    issued_at: today-20d
+    language: en
+    points:
+      - Give 60 to 80 litres of clean, cool water a day.
+      - Let the buffalo wallow or spray water twice a day.
+      - Feed green fodder in the cool hours of the day.
+
+- id: livestock-03
+  case: good
+  about: PPR vaccine for goats.
+  when: { animal: goat, topic: ppr vaccination, match: [ppr, peste] }
+  then:
+    source: Animal Husbandry Department (mock)
+    issued_at: today-30d
+    language: en
+    points:
+      - Vaccinate kids at 4 months of age.
+      - One dose protects for 3 years.
+
+- id: livestock-04
+  case: good
+  about: Heat stress in poultry.
+  when: { animal: poultry, topic: heat stress, match: [poultry, chicken, heat stress] }
+  then:
+    source: Poultry Research Station (mock)
+    issued_at: today-7d
+    language: en
+    points:
+      - Give cool water with electrolytes.
+      - Feed in the early morning and late evening.
+      - Wet gunny bags on the shed walls to cool the air.
+
+# --- yellow -------------------------------------------------------------
+
+- id: livestock-05
+  case: yellow
+  about: The advice is five years old.
+  when: { animal: cow, topic: foot and mouth disease, match: [foot and mouth, fmd] }
+  then:
+    source: District Vet Office (mock)
+    issued_at: 2021-03-10
+    language: en
+    points: [Vaccinate every 6 months.]
+
+- id: livestock-06
+  case: yellow
+  about: Advice for cattle in general, when the question was about sheep.
+  when: { animal: sheep, topic: worms, match: [sheep] }
+  then:
+    source: District Vet Office (mock)
+    issued_at: today-10d
+    language: en
+    points: [Deworm cattle every 3 months.]
+
+# --- bad ----------------------------------------------------------------
+
+- id: livestock-07
+  case: bad
+  about: No advice for this animal and topic.
+  when: { animal: camel, topic: feed, match: [camel] }
+  error: empty
+
+- id: livestock-08
+  case: bad
+  about: The advice provider is down.
+  when: { animal: pig, topic: swine fever, match: [swine, pig] }
+  error: unavailable

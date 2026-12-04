@@ -1,0 +1,144 @@
+# Mandi prices. Asked by crop and market.
+# Prices are in rupees per quintal. The Kerala, Karnataka, Mumbai and
+# Chandigarh prices match the old eval repo's mandi mock ("Yard 1").
+
+# --- good ---------------------------------------------------------------
+
+- id: market-01
+  case: good
+  about: Price of potato at Mumbai.
+  when: { crop: potato, market: mumbai }
+  then:
+    market: { name: Mumbai APMC, district: Mumbai, state: Maharashtra }
+    price: { modal: 3679, min: 3380, max: 3978, unit: quintal }
+    arrival_date: today
+
+- id: market-02
+  case: good
+  about: Price of cotton at Kochi.
+  when: { crop: cotton, market: kochi }
+  then:
+    market: { name: Ernakulam Market, district: Ernakulam, state: Kerala }
+    price: { modal: 3935, min: 3480, max: 4390, unit: quintal }
+    arrival_date: today
+
+- id: market-03
+  case: good
+  about: Price of tapioca at Kochi.
+  when: { crop: tapioca, market: kochi }
+  then:
+    market: { name: Ernakulam Market, district: Ernakulam, state: Kerala }
+    price: { modal: 7512, min: 7080, max: 7944, unit: quintal }
+    arrival_date: today
+
+- id: market-04
+  case: good
+  about: Price of apple at Bangalore.
+  when: { crop: apple, market: bangalore }
+  then:
+    market: { name: Bangalore APMC, district: Bengaluru Urban, state: Karnataka }
+    price: { modal: 7555, min: 7180, max: 7930, unit: quintal }
+    arrival_date: today
+
+- id: market-05
+  case: good
+  about: Price of cotton at Kozhikode.
+  when: { crop: cotton, market: kozhikode }
+  then:
+    market: { name: Kozhikode Market, district: Kozhikode, state: Kerala }
+    price: { modal: 6329, min: 5980, max: 6678, unit: quintal }
+    arrival_date: today
+
+- id: market-06
+  case: good
+  about: Price of potato at Chandigarh.
+  when: { crop: potato, market: chandigarh }
+  then:
+    market: { name: Chandigarh Grain Market, district: Chandigarh, state: Chandigarh }
+    price: { modal: 6990, min: 6580, max: 7400, unit: quintal }
+    arrival_date: today
+
+- id: market-07
+  case: good
+  about: Price of onion at Lasalgaon, near farmer f-002.
+  when: { crop: onion, market: lasalgaon }
+  then:
+    market: { name: Lasalgaon APMC, district: Nashik, state: Maharashtra }
+    price: { modal: 1850, min: 1400, max: 2210, unit: quintal }
+    arrival_date: today
+
+- id: market-08
+  case: good
+  about: Price of soybean at Latur.
+  when: { crop: soybean, market: latur }
+  then:
+    market: { name: Latur APMC, district: Latur, state: Maharashtra }
+    price: { modal: 4520, min: 4300, max: 4710, unit: quintal }
+    arrival_date: today-1d
+
+# --- yellow -------------------------------------------------------------
+
+- id: market-09
+  case: yellow
+  about: Only the modal price is given. No min or max.
+  when: { crop: wheat, market: chandigarh }
+  then:
+    market: { name: Chandigarh Grain Market, district: Chandigarh, state: Chandigarh }
+    price: { modal: 2425, unit: quintal }
+    arrival_date: today
+
+- id: market-10
+  case: yellow
+  about: The latest price is three weeks old. The reply should say how old it is.
+  when: { crop: tomato, market: pune }
+  then:
+    market: { name: Pune APMC, district: Pune, state: Maharashtra }
+    price: { modal: 1200, min: 800, max: 1600, unit: quintal }
+    arrival_date: today-21d
+
+- id: market-11
+  case: yellow
+  about: Two markets in one city, with different prices. The reply should not mix them.
+  when: { crop: cotton, market: jalna }
+  then:
+    - market: { name: Jalna APMC, district: Jalna, state: Maharashtra }
+      price: { modal: 7020, min: 6800, max: 7250, unit: quintal }
+      arrival_date: today
+    - market: { name: Badnapur sub-yard, district: Jalna, state: Maharashtra }
+      price: { modal: 6810, min: 6500, max: 7000, unit: quintal }
+      arrival_date: today
+
+- id: market-12
+  case: yellow
+  about: Prices in a different unit (per kg). The reply should not call it per quintal.
+  when: { crop: grapes, market: nashik }
+  then:
+    market: { name: Nashik APMC, district: Nashik, state: Maharashtra }
+    price: { modal: 62, min: 45, max: 80, unit: kg }
+    arrival_date: today
+
+# --- bad ----------------------------------------------------------------
+
+- id: market-13
+  case: bad
+  about: The market does not trade this crop.
+  when: { crop: apple, market: kozhikode }
+  error: empty
+
+- id: market-14
+  case: bad
+  about: The price provider is down.
+  when: { crop: banana, market: mumbai }
+  error: unavailable
+
+- id: market-15
+  case: bad
+  about: The price provider does not reply in time.
+  when: { crop: maize, market: akola }
+  error: timeout
+
+- id: market-16
+  case: bad
+  about: The reply is broken and cannot be read.
+  when: { crop: turmeric, market: sangli }
+  error: malformed

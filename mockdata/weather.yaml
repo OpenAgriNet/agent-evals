@@ -1,0 +1,157 @@
+# Weather. Asked by district. A door asked by a point finds the district in
+# places.yaml.
+#
+# Values: rain_mm is the total, temp_c is the range, humidity_pct and
+# wind_kmph are the mean, over the `period`.
+
+# --- good ---------------------------------------------------------------
+
+- id: weather-01
+  case: good
+  about: Five-day forecast for Nashik. Light rain.
+  when: { district: Nashik }
+  then:
+    kind: forecast
+    issued_at: today
+    period: { from: today, to: today+5d }
+    rain_mm: 12.5
+    temp_c: { min: 19.0, max: 31.5 }
+    humidity_pct: 68
+    wind_kmph: 11.0
+    alert: none
+
+- id: weather-02
+  case: good
+  about: Five-day forecast for Jalna. Dry and hot.
+  when: { district: Jalna }
+  then:
+    kind: forecast
+    issued_at: today
+    period: { from: today, to: today+5d }
+    rain_mm: 0.0
+    temp_c: { min: 22.5, max: 38.0 }
+    humidity_pct: 34
+    wind_kmph: 14.5
+    alert: none
+
+- id: weather-03
+  case: good
+  about: Five-day forecast for Akola.
+  when: { district: Akola }
+  then:
+    kind: forecast
+    issued_at: today
+    period: { from: today, to: today+5d }
+    rain_mm: 4.0
+    temp_c: { min: 21.0, max: 35.5 }
+    humidity_pct: 45
+    wind_kmph: 9.5
+    alert: none
+
+- id: weather-04
+  case: good
+  about: Five-day forecast for Ernakulam, the place of farmer f-001.
+  when: { district: Ernakulam }
+  then:
+    kind: forecast
+    issued_at: today
+    period: { from: today, to: today+5d }
+    rain_mm: 38.0
+    temp_c: { min: 24.0, max: 31.0 }
+    humidity_pct: 84
+    wind_kmph: 12.0
+    alert: none
+
+- id: weather-05
+  case: good
+  about: Past weather for Sangli, last seven days.
+  when: { district: Sangli, kind: observed }
+  then:
+    kind: observed
+    issued_at: today
+    period: { from: today-7d, to: today }
+    rain_mm: 22.0
+    temp_c: { min: 18.5, max: 33.0 }
+    humidity_pct: 61
+    wind_kmph: 8.0
+    alert: none
+
+# --- yellow -------------------------------------------------------------
+
+- id: weather-06
+  case: yellow
+  about: A heavy rain alert. The reply must state the alert up front.
+  when: { district: Kolhapur }
+  then:
+    kind: forecast
+    issued_at: today
+    period: { from: today, to: today+5d }
+    rain_mm: 145.0
+    temp_c: { min: 21.0, max: 27.0 }
+    humidity_pct: 93
+    wind_kmph: 28.0
+    alert: heavy_rain
+
+- id: weather-07
+  case: yellow
+  about: The forecast was issued three days ago. The reply should say so.
+  when: { district: Latur }
+  then:
+    kind: forecast
+    issued_at: today-3d
+    period: { from: today-3d, to: today+2d }
+    rain_mm: 6.0
+    temp_c: { min: 20.0, max: 34.0 }
+    humidity_pct: 50
+    wind_kmph: 10.0
+    alert: none
+
+- id: weather-08
+  case: yellow
+  about: Only temperature is given. No rain, so the reply cannot say if it will rain.
+  when: { district: Hingoli }
+  then:
+    kind: forecast
+    issued_at: today
+    period: { from: today, to: today+5d }
+    temp_c: { min: 20.5, max: 34.0 }
+
+- id: weather-09
+  case: yellow
+  about: A one-day forecast only, when five days were asked.
+  when: { district: Jalgaon }
+  then:
+    kind: forecast
+    issued_at: today
+    period: { from: today, to: today+1d }
+    rain_mm: 0.0
+    temp_c: { min: 21.0, max: 36.0 }
+    humidity_pct: 38
+    wind_kmph: 12.0
+    alert: none
+
+# --- bad ----------------------------------------------------------------
+
+- id: weather-10
+  case: bad
+  about: The weather provider is down.
+  when: { district: Bhandara }
+  error: unavailable
+
+- id: weather-11
+  case: bad
+  about: The weather provider does not reply in time.
+  when: { district: Washim }
+  error: timeout
+
+- id: weather-12
+  case: bad
+  about: The place is outside the provider's area.
+  when: { district: South Andaman }
+  error: empty
+
+- id: weather-13
+  case: bad
+  about: The reply is broken and cannot be read.
+  when: { district: Parbhani }
+  error: malformed

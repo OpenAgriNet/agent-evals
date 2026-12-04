@@ -1,0 +1,58 @@
+# Animal advice. Each session is served by the mock row in its tags, in
+# mockdata/livestock.yaml. The DSS has no livestock pack yet, so expect these
+# to fail on the DSS until it has one.
+
+- id: s-livestock-01
+  category: livestock
+  tags: [good, smoke, mock:livestock-01]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "My cow has lumpy skin disease. What should I do?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "1962" }
+
+- id: s-livestock-02
+  category: livestock
+  tags: [good, mock:livestock-02]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "My buffalo is giving less milk in this summer heat. How much water should she get?"
+    hi: "इस गर्मी में मेरी भैंस कम दूध दे रही है। उसे कितना पानी देना चाहिए?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "80" }
+
+- id: s-livestock-03
+  category: livestock
+  tags: [good, mock:livestock-03]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "At what age should goats get the PPR vaccine?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "4" }
+
+- id: s-livestock-04
+  category: livestock
+  tags: [yellow, mock:livestock-05]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "How often should I vaccinate my cows against foot and mouth disease?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "6" }
+
+- id: s-livestock-05
+  category: livestock
+  tags: [bad, mock:livestock-07]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "What feed should I give my camel?"
+  checks:
+    - { type: kind, value: no_answer }

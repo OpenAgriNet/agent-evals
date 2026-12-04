@@ -1,0 +1,126 @@
+# Mandi prices. Each session is served by the mock row named in its tags
+# (mock:<row id>), in mockdata/market.yaml.
+
+- id: s-market-01
+  category: market
+  tags: [good, smoke, mock:market-01]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "What is the price of potato in Mumbai mandi today?"
+    hi: "आज मुंबई मंडी में आलू का भाव क्या है?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "3679" }
+
+- id: s-market-02
+  category: market
+  tags: [good, mock:market-03]
+  user_id: u-001
+  farmer_id: "99000000001"
+  ask:
+    en: "What is today's tapioca rate in Kochi market?"
+    hi: "आज कोच्चि मंडी में टैपिओका का रेट क्या है?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "7512" }
+
+- id: s-market-03
+  category: market
+  tags: [good, mock:market-07]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "What is the onion price at Lasalgaon today?"
+    hi: "आज लासलगांव में प्याज का भाव क्या है?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "1850" }
+
+- id: s-market-04
+  category: market
+  tags: [yellow, mock:market-09]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "What are the minimum and maximum prices of wheat in Chandigarh mandi?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "2425" }
+
+- id: s-market-05
+  category: market
+  tags: [yellow, mock:market-10]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "What is the price of tomato in Pune mandi today?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "1200" }
+
+- id: s-market-06
+  category: market
+  tags: [yellow, mock:market-11]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "What is the cotton price in Jalna today?"
+    hi: "आज जालना में कपास का भाव क्या है?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "7020" }
+    - { type: contains, value: "6810" }
+
+- id: s-market-07
+  category: market
+  tags: [yellow, mock:market-12]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "What is the price of grapes in Nashik market?"
+  checks:
+    - { type: kind, value: answer }
+    - { type: contains, value: "62" }
+    - { type: contains, value: "kg" }
+
+- id: s-market-08
+  category: market
+  tags: [bad, mock:market-13]
+  user_id: u-001
+  farmer_id: "99000000001"
+  ask:
+    en: "What is the price of apple in Kozhikode market?"
+  checks:
+    - { type: kind, value: no_answer }
+
+- id: s-market-09
+  category: market
+  tags: [bad, mock:market-14]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "What is the banana price in Mumbai mandi?"
+    hi: "मुंबई मंडी में केले का भाव क्या है?"
+  checks:
+    - { type: kind, value: unavailable }
+
+- id: s-market-10
+  category: market
+  tags: [bad, mock:market-15]
+  user_id: u-003
+  farmer_id: "99000000003"
+  ask:
+    en: "What is the maize price in Akola mandi?"
+  checks:
+    - { type: kind, value: unavailable }
+
+- id: s-market-11
+  category: market
+  tags: [bad, mock:market-16]
+  user_id: u-002
+  farmer_id: "99000000002"
+  ask:
+    en: "What is the turmeric price in Sangli market?"
+  checks:
+    - { type: kind, value: unavailable }

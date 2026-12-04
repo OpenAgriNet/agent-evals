@@ -1,0 +1,227 @@
+# Schemes. Two kinds of rows:
+#   info:   what a scheme is. Asked by scheme.
+#   status: one farmer's record in a scheme. Asked by the farmer's id, often
+#           with an OTP.
+# Farmer f-001's records match the old eval repo's mock server.
+
+# === info ===============================================================
+
+# --- good ---------------------------------------------------------------
+
+- id: scheme-01
+  case: good
+  about: What PM-KISAN is.
+  when: { kind: info, scheme: pm-kisan, match: [pm-kisan, pm kisan, pmkisan, kisan samman] }
+  then:
+    name: PM-KISAN
+    summary: Income support for land-holding farmer families.
+    benefit: 6000 rupees a year, in three instalments of 2000 rupees.
+    eligibility: Farmer families with cultivable land in their name.
+    how_to_apply: At the PM-KISAN portal, a Common Service Centre or the village officer.
+    documents: [Aadhaar, land record, bank account]
+
+- id: scheme-02
+  case: good
+  about: What PMFBY is.
+  when: { kind: info, scheme: pmfby, match: [pmfby, fasal bima, crop insurance] }
+  then:
+    name: Pradhan Mantri Fasal Bima Yojana (PMFBY)
+    summary: Crop insurance against loss from weather, pests and disease.
+    benefit: Farmer pays 2 percent of sum insured for kharif, 1.5 percent for rabi.
+    eligibility: All farmers growing notified crops in notified areas.
+    how_to_apply: Through the bank, a Common Service Centre or the PMFBY portal, before the cut-off date.
+    documents: [Aadhaar, land record, sowing certificate, bank account]
+
+- id: scheme-03
+  case: good
+  about: What the Kisan Credit Card is.
+  when: { kind: info, scheme: kcc, match: [kisan credit, kcc] }
+  then:
+    name: Kisan Credit Card (KCC)
+    summary: Short-term crop loans from banks.
+    benefit: Loans up to 3 lakh rupees at 4 percent interest when paid on time.
+    eligibility: Farmers, tenant farmers and sharecroppers.
+    how_to_apply: At any bank branch.
+    documents: [Aadhaar, land record, photo]
+
+- id: scheme-04
+  case: good
+  about: What the Soil Health Card is.
+  when: { kind: info, scheme: soil-health-card, match: [soil health] }
+  then:
+    name: Soil Health Card
+    summary: A free soil test with fertiliser advice for each field.
+    benefit: A card with 12 soil values and the right fertiliser doses.
+    eligibility: All farmers.
+    how_to_apply: Through the agriculture office or the nearest soil testing lab.
+    documents: [Aadhaar, land record]
+
+# --- yellow -------------------------------------------------------------
+
+- id: scheme-05
+  case: yellow
+  about: Scheme info with no list of documents. The reply must not invent one.
+  when: { kind: info, scheme: pkvy, match: [pkvy, paramparagat, organic] }
+  then:
+    name: Paramparagat Krishi Vikas Yojana (PKVY)
+    summary: Support for groups of farmers who move to organic farming.
+    benefit: 31500 rupees per hectare over three years.
+    eligibility: Farmer groups of 20 hectares or more.
+    how_to_apply: Through the district agriculture office.
+
+# --- bad ----------------------------------------------------------------
+
+- id: scheme-06
+  case: bad
+  about: A scheme that does not exist. The reply must not make one up.
+  when: { kind: info, scheme: pm-tractor-yojana, match: [tractor] }
+  error: empty
+
+- id: scheme-07
+  case: bad
+  about: The scheme provider is down.
+  when: { kind: info, scheme: pmksy, match: [pmksy, sinchai, irrigation] }
+  error: unavailable
+
+# === status =============================================================
+
+# --- good ---------------------------------------------------------------
+
+- id: scheme-08
+  case: good
+  about: PM-KISAN status for farmer f-001. All in order.
+  when: { kind: status, scheme: pm-kisan, pm_kisan_id: KL2210000980, otp: "1111" }
+  then:
+    farmer: f-001
+    name: Ravi Kumar
+    registered_on: 2021-03-15
+    ekyc: done
+    last_instalment: { number: 17, amount_rupees: 2000, paid_on: 2026-08-02, status: paid }
+    place: Edappally, Ernakulam, Kerala
+
+- id: scheme-09
+  case: good
+  about: PMFBY rabi 2024 policy for farmer f-001. No claim filed.
+  when: { kind: status, scheme: pmfby, mobile: "9876543210", season: rabi, year: "2024" }
+  then:
+    farmer: f-001
+    policy_no: KL2024R002567
+    application_no: PMFBY2024KL002
+    crop: cotton
+    area_ha: 0.5
+    sum_insured_rupees: 35000
+    premium_rupees: 525
+    policy_status: active
+    enrolled_on: 2024-11-20
+    claim: { status: not_filed, amount_rupees: 0 }
+
+- id: scheme-10
+  case: good
+  about: PMFBY kharif 2025 policy for farmer f-002. Claim paid.
+  when: { kind: status, scheme: pmfby, mobile: "9000000002", season: kharif, year: "2025" }
+  then:
+    farmer: f-002
+    policy_no: MH2025K004411
+    application_no: PMFBY2025MH011
+    crop: soybean
+    area_ha: 1.2
+    sum_insured_rupees: 62000
+    premium_rupees: 1240
+    policy_status: active
+    enrolled_on: 2025-07-10
+    claim: { status: paid, amount_rupees: 18500, paid_on: 2026-01-22 }
+
+- id: scheme-11
+  case: good
+  about: Soil Health Card 2024-25 for farmer f-001.
+  when: { kind: status, scheme: soil-health-card, mobile: "9876543210", cycle: 2024-25 }
+  then:
+    farmer: f-001
+    card_no: KL/ERN/2024/0022341
+    tested_on: 2024-09-22
+    values:
+      ph: 6.4
+      ec_ds_m: 0.28
+      organic_carbon_pct: 0.62
+      nitrogen_kg_ha: 210
+      phosphorus_kg_ha: 32
+      potassium_kg_ha: 195
+      sulphur_ppm: 13
+      zinc_ppm: 0.42
+      iron_ppm: 8.6
+      manganese_ppm: 4.3
+      copper_ppm: 1.9
+      boron_ppm: 0.33
+
+# --- yellow -------------------------------------------------------------
+
+- id: scheme-12
+  case: yellow
+  about: PM-KISAN status for farmer f-003. eKYC pending, so the last instalment is on hold.
+  when: { kind: status, scheme: pm-kisan, pm_kisan_id: MH2219000789, otp: "1111" }
+  then:
+    farmer: f-003
+    name: Ramesh Jadhav
+    registered_on: 2022-06-01
+    ekyc: pending
+    last_instalment: { number: 18, amount_rupees: 2000, status: on_hold, reason: eKYC not done }
+    place: Badnapur, Jalna, Maharashtra
+
+- id: scheme-13
+  case: yellow
+  about: PMFBY kharif 2024 policy for farmer f-001. Claim still pending.
+  when: { kind: status, scheme: pmfby, mobile: "9876543210", season: kharif, year: "2024" }
+  then:
+    farmer: f-001
+    policy_no: KL2024K001234
+    application_no: PMFBY2024KL001
+    crop: tapioca
+    area_ha: 0.8
+    sum_insured_rupees: 50000
+    premium_rupees: 750
+    policy_status: active
+    enrolled_on: 2024-06-15
+    claim: { status: pending, amount_rupees: 0 }
+
+- id: scheme-14
+  case: yellow
+  about: Only the older Soil Health Card exists for farmer f-002. The reply should give its year.
+  when: { kind: status, scheme: soil-health-card, mobile: "9000000002", cycle: 2024-25 }
+  then:
+    farmer: f-002
+    card_no: MH/NSK/2021/0004120
+    tested_on: 2021-10-05
+    values:
+      ph: 7.8
+      ec_ds_m: 0.41
+      organic_carbon_pct: 0.45
+      nitrogen_kg_ha: 165
+      phosphorus_kg_ha: 18
+      potassium_kg_ha: 310
+
+# --- bad ----------------------------------------------------------------
+
+- id: scheme-15
+  case: bad
+  about: Wrong OTP for PM-KISAN status.
+  when: { kind: status, scheme: pm-kisan, pm_kisan_id: KL2210000980, otp: "9999" }
+  error: rejected
+  reason: wrong_otp
+
+- id: scheme-16
+  case: bad
+  about: A PM-KISAN id that is not registered.
+  when: { kind: status, scheme: pm-kisan, pm_kisan_id: MH0000000000, otp: "1111" }
+  error: not_found
+
+- id: scheme-17
+  case: bad
+  about: No PMFBY policy for this season.
+  when: { kind: status, scheme: pmfby, mobile: "9876543210", season: zaid, year: "2025" }
+  error: not_found
+
+- id: scheme-18
+  case: bad
+  about: The PMFBY provider does not reply in time.
+  when: { kind: status, scheme: pmfby, mobile: "9000000003", season: kharif, year: "2025" }
+  error: timeout

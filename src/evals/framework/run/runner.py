@@ -33,7 +33,11 @@ async def run_suite(
 def build_requests(sessions: list[Session], run_id: RunId) -> list[TurnRequest]:
     return [
         TurnRequest(
-            run_id=run_id, session_id=session.id, language=language, message=message
+            run_id=run_id,
+            session_id=session.id,
+            language=language,
+            message=message,
+            user_id=session.user_id,
         )
         for session in sessions
         for language, message in session.ask.items()

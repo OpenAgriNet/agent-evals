@@ -1,28 +1,28 @@
 import logging
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Callable, Mapping
 from functools import partial
 from pathlib import Path
 from typing import Literal
 
-from jinja2 import Environment, PackageLoader, StrictUndefined, select_autoescape
 from pydantic import BaseModel, ConfigDict
 
 from evals.framework.dataset.session import Check, Session
 from evals.framework.ids import Language, RunId, SessionId
-from evals.framework.mark.judge import Judge, Verdict
+from evals.framework.mark.grader import Grader
+from evals.framework.mark.metrics import (
+    ContainsMetric,
+    JudgeMetric,
+    Metric,
+    MetricDefinition,
+    Turn,
+)
 from evals.framework.record.record import Record
 from evals.framework.record.store import read_records
 
 logger = logging.getLogger(__name__)
 
 type Label = Literal["pass", "fail", "not_available"]
-type CheckFn = Callable[[str, Check], Awaitable[Verdict]]
-
-PROMPTS = Environment(
-    loader=PackageLoader("evals.framework.mark", "prompts"),
-    undefined=StrictUndefined,
-    autoescape=select_autoescape(),
-)
+type MetricBuilder = Callable[[Check], Metric]
 
 
 class Score(BaseModel):
@@ -36,12 +36,16 @@ class Score(BaseModel):
 
 
 async def mark(
-    sessions: list[Session], root: Path, run_id: RunId, *, judge: Judge
+    sessions: list[Session],
+    root: Path,
+    run_id: RunId,
+    *,
+    grader: Grader,
 ) -> list[Score]:
-    check_table = build_check_table(judge)
+    metrics = build_metrics_builders(grader)
     checks_by_session = {session.id: session.checks for session in sessions}
     reject_unknown_checks(
-        [check for session in sessions for check in session.checks], check_table
+        [check for session in sessions for check in session.checks], metrics
     )
     records = read_records(root, run_id)
     warn_about_skipped_sessions(
@@ -52,41 +56,46 @@ async def mark(
         record for record in records if record.session_id in checks_by_session
     ]
     return [
-        await score_check(check_table, record, check)
+        await score_check(metrics, record, check)
         for record in known_records
         for check in checks_by_session[record.session_id]
     ]
 
 
-def build_check_table(judge: Judge) -> Mapping[str, CheckFn]:
-    return {"contains": check_contains, "judge": partial(check_with_judge, judge)}
+def build_metrics_builders(grader: Grader) -> Mapping[str, MetricBuilder]:
+    return {
+        "contains": build_contains_metric,
+        "judge": partial(build_judge_check_metric, grader),
+    }
 
 
 def reject_unknown_checks(
-    checks: list[Check], check_table: Mapping[str, CheckFn]
+    checks: list[Check], metrics: Mapping[str, MetricBuilder]
 ) -> None:
     unknown_names = sorted(
-        {check.type for check in checks if check.type not in check_table}
+        {check.type for check in checks if check.type not in metrics}
     )
     if unknown_names:
         raise ValueError(
-            f"Unknown checks: {unknown_names}. Known checks: {sorted(check_table)}"
+            f"Unknown checks: {unknown_names}. Known checks: {sorted(metrics)}"
         )
 
 
 async def score_check(
-    check_table: Mapping[str, CheckFn], record: Record, check: Check
+    metrics_builder: Mapping[str, MetricBuilder], record: Record, check: Check
 ) -> Score:
     reply = record.facts.reply
     if reply is None:
         return build_score(record, check, label="not_available", reason="no reply")
 
-    verdict = await check_table[check.type](reply, check)
+    metric = metrics_builder[check.type](check)
+
+    grade = await metric.grade(Turn(record.message, reply))
     return build_score(
         record,
         check,
-        label="pass" if verdict.is_met else "fail",
-        reason=verdict.reason,
+        label="pass" if grade.score >= metric.definition.pass_line else "fail",
+        reason=grade.reason,
     )
 
 
@@ -98,19 +107,15 @@ def warn_about_skipped_sessions(run_id: RunId, session_ids: set[SessionId]) -> N
         )
 
 
-async def check_contains(reply: str, check: Check) -> Verdict:
-    is_found = check.value in reply
-    return Verdict(
-        is_met=is_found,
-        reason=f"reply {'has' if is_found else 'lacks'} {check.value!r}",
-    )
+def build_contains_metric(check: Check) -> ContainsMetric:
+    return ContainsMetric.for_value(check.value)
 
 
-async def check_with_judge(judge: Judge, reply: str, check: Check) -> Verdict:
-    prompt = PROMPTS.get_template("judge_check.md").render(
-        reply=reply, criterion=check.value
+def build_judge_check_metric(grader: Grader, check: Check) -> JudgeMetric:
+    definition = MetricDefinition(
+        name=f"judge: {check.value}", scale=(0, 1), pass_line=1, rubric=check.value
     )
-    return await judge(prompt)
+    return JudgeMetric(definition=definition, grader=grader)
 
 
 def build_score(record: Record, check: Check, *, label: Label, reason: str) -> Score:

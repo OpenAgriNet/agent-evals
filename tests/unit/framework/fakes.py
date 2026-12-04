@@ -2,6 +2,7 @@ from collections.abc import Mapping
 
 import anyio
 
+from evals.framework.mark.grader import Grade
 from evals.framework.mark.judge import Verdict
 from evals.framework.record.record import TurnFacts
 from evals.framework.run.adapter import TurnRequest
@@ -61,3 +62,16 @@ class FakeJudge:
     async def __call__(self, prompt: str) -> Verdict:
         self.prompts.append(prompt)
         return self.verdict
+
+
+A_PASS_GRADE = Grade(score=1, reason="pass")
+
+
+class FakeGrader:
+    def __init__(self, grade: Grade = A_PASS_GRADE) -> None:
+        self.grade = grade
+        self.prompts: list[str] = []
+
+    async def __call__(self, prompt: str) -> Grade:
+        self.prompts.append(prompt)
+        return self.grade

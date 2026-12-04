@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from evals.framework.mark.metrics import load_metrics
 
 ACCURACY = """---
@@ -23,3 +25,10 @@ def test_load_metrics_from_files(tmp_path: Path) -> None:
         metric.template.render(question="What is the wheat price?")
         == "Question: What is the wheat price?"
     )
+
+
+def test_rejects_a_metric_file_without_a_header(tmp_path: Path) -> None:
+    (tmp_path / "tone.md").write_text("Question: {{ question }}\n")
+
+    with pytest.raises(ValueError, match=r"tone\.md: no header"):
+        load_metrics(tmp_path, ["tone"])

@@ -12,6 +12,12 @@ TEMPLATES = Environment(
     autoescape=select_autoescape(default_for_string=False),
 )
 
+HEADER_EXAMPLE = """---
+scale: [1, 4]
+pass_line: 3
+---
+"""
+
 
 class MetricHeader(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -33,7 +39,13 @@ def load_metrics(folder: Path, names: list[str]) -> list[Metric]:
 
 
 def load_metric(path: Path) -> Metric:
-    _, header_text, body = path.read_text().split(HEADER_LINE, 2)
+    metric_file_text = path.read_text()
+    if not metric_file_text.startswith(HEADER_LINE):
+        raise ValueError(
+            f"{path}: no header. A metric file starts like this: \n {HEADER_EXAMPLE}"
+        )
+
+    _, header_text, body = metric_file_text.split(HEADER_LINE, 2)
     header = MetricHeader.model_validate(yaml.safe_load(header_text))
     return Metric(
         name=path.stem,

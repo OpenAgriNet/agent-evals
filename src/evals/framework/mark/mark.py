@@ -30,7 +30,8 @@ class Score(BaseModel):
 
     session_id: SessionId
     language: Language
-    check: Check
+    metric: str
+    score: int | None
     label: Label
     reason: str
 
@@ -42,23 +43,26 @@ async def mark(
     *,
     grader: Grader,
 ) -> list[Score]:
-    metrics = build_metrics_builders(grader)
-    checks_by_session = {session.id: session.checks for session in sessions}
+    metrics_builders = build_metrics_builders(grader)
     reject_unknown_checks(
-        [check for session in sessions for check in session.checks], metrics
+        [check for session in sessions for check in session.checks], metrics_builders
     )
+    metrics_by_session = {
+        session.id: [metrics_builders[check.type](check) for check in session.checks]
+        for session in sessions
+    }
     records = read_records(root, run_id)
     warn_about_skipped_sessions(
-        run_id, {record.session_id for record in records} - checks_by_session.keys()
+        run_id, {record.session_id for record in records} - metrics_by_session.keys()
     )
 
     known_records = [
-        record for record in records if record.session_id in checks_by_session
+        record for record in records if record.session_id in metrics_by_session
     ]
     return [
-        await score_check(metrics, record, check)
+        await score_metric(record, metric)
         for record in known_records
-        for check in checks_by_session[record.session_id]
+        for metric in metrics_by_session[record.session_id]
     ]
 
 
@@ -81,19 +85,18 @@ def reject_unknown_checks(
         )
 
 
-async def score_check(
-    metrics_builder: Mapping[str, MetricBuilder], record: Record, check: Check
-) -> Score:
+async def score_metric(record: Record, metric: Metric) -> Score:
     reply = record.facts.reply
     if reply is None:
-        return build_score(record, check, label="not_available", reason="no reply")
-
-    metric = metrics_builder[check.type](check)
+        return build_score(
+            record, metric, score=None, label="not_available", reason="no reply"
+        )
 
     grade = await metric.grade(Turn(record.message, reply))
     return build_score(
         record,
-        check,
+        metric,
+        score=grade.score,
         label="pass" if grade.score >= metric.definition.pass_line else "fail",
         reason=grade.reason,
     )
@@ -118,11 +121,14 @@ def build_judge_check_metric(grader: Grader, check: Check) -> JudgeMetric:
     return JudgeMetric(definition=definition, grader=grader)
 
 
-def build_score(record: Record, check: Check, *, label: Label, reason: str) -> Score:
+def build_score(
+    record: Record, metric: Metric, *, score: int | None, label: Label, reason: str
+) -> Score:
     return Score(
         session_id=record.session_id,
         language=record.language,
-        check=check,
+        metric=metric.definition.name,
+        score=score,
         label=label,
         reason=reason,
     )

@@ -282,6 +282,9 @@ Guards:
   empty field.
 - One failed or hung ask never ends a run. Its record keeps the error type and
   no reply, and marking gives it "not available".
+- A failed save ends the run. A run that quietly lost a record would leave a
+  gap no one sees in the comparison, so a loud stop is safer. When records go
+  to the object store, each save is retried a few times first.
 - The smoke suite runs after every DSS deploy, with code checks only.
 
 ## Stand-in user

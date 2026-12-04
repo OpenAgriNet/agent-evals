@@ -32,3 +32,12 @@ def test_rejects_a_metric_file_without_a_header(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match=r"tone\.md: no header"):
         load_metrics(tmp_path, ["tone"])
+
+
+def test_rejects_a_pass_line_outside_the_scale(tmp_path: Path) -> None:
+    (tmp_path / "tone.md").write_text(
+        "---\nscale: [1, 4]\npass_line: 7\n---\nQuestion: {{ question }}\n"
+    )
+
+    with pytest.raises(ValueError, match=r"(?s)tone\.md: bad metric header.*pass_line"):
+        load_metrics(tmp_path, ["tone"])

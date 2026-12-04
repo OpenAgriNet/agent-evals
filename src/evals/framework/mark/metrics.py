@@ -1,9 +1,10 @@
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Self
 
 import yaml
 from jinja2 import Environment, StrictUndefined, Template, select_autoescape
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 HEADER_LINE = "---\n"
 
@@ -25,6 +26,14 @@ class MetricHeader(BaseModel):
     scale: tuple[int, int]
     pass_line: int
 
+    @model_validator(mode="after")
+    def check_pass_line_is_within_scale(self) -> Self:
+        if not self.scale[0] <= self.pass_line <= self.scale[1]:
+            raise ValueError(
+                f"pass_line {self.pass_line} is outside scale {self.scale}"
+            )
+        return self
+
 
 @dataclass(frozen=True)
 class Metric:
@@ -40,16 +49,27 @@ def load_metrics(folder: Path, names: list[str]) -> list[Metric]:
 
 def load_metric(path: Path) -> Metric:
     metric_file_text = path.read_text()
-    if not metric_file_text.startswith(HEADER_LINE):
-        raise ValueError(
-            f"{path}: no header. A metric file starts like this: \n {HEADER_EXAMPLE}"
-        )
+    reject_missing_header(metric_file_text, path)
 
     _, header_text, body = metric_file_text.split(HEADER_LINE, 2)
-    header = MetricHeader.model_validate(yaml.safe_load(header_text))
+    header = read_header(header_text, path)
     return Metric(
         name=path.stem,
         scale=header.scale,
         pass_line=header.pass_line,
         template=TEMPLATES.from_string(body),
     )
+
+
+def read_header(header_text: str, path: Path) -> MetricHeader:
+    try:
+        return MetricHeader.model_validate(yaml.safe_load(header_text))
+    except (yaml.YAMLError, ValueError) as e:
+        raise ValueError(f"{path}: bad metric header. {header_text} error: {e}") from e
+
+
+def reject_missing_header(metric_file_text: str, path: Path) -> None:
+    if not metric_file_text.startswith(HEADER_LINE):
+        raise ValueError(
+            f"{path}: no header. A metric file starts like this: \n{HEADER_EXAMPLE}"
+        )

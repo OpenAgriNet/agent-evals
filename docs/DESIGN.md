@@ -6,7 +6,7 @@ Draft. 30 Nov 2026.
 - [Glossary](#glossary)
 - [Top level](#top-level)
 - [What lives where](#what-lives-where)
-- [Questions](#questions)
+- [Dataset](#dataset)
 - [Run](#run)
 - [Stand-in user](#stand-in-user)
 - [Mock data and doors](#mock-data-and-doors)
@@ -30,8 +30,15 @@ This repo replaces the old eval repo.
 
 ## Glossary
 
-- **Session.** One conversation. It is one entry in the questions file.
-- **Turn.** One question and its reply. A session has one or more turns.
+- **Dataset.** All the sessions we send. One YAML file per category.
+- **Session.** One conversation. It is one entry in the dataset.
+- **Ask.** A session's opening message, in each language. It can be a question, a
+  request, or several at once. Every language must say the same thing, because
+  the session's checks are shared. A different message is a different session.
+  A follow-up, even in another language, goes in the session's `scenario`.
+- **Scenario.** How the stand-in user behaves after the ask, in plain words.
+  Written once, in English. It can switch language mid-conversation.
+- **Turn.** One message and its reply. A session has one or more turns.
 - **Run.** One suite sent to one system, once.
 - **Check.** One thing a good reply must do, written on a session.
 - **Door.** A mock of the provider network for one system.
@@ -40,7 +47,7 @@ This repo replaces the old eval repo.
 
 ```mermaid
 flowchart LR
-  Q[1 Questions]
+  Q[1 Dataset]
 
   subgraph ONE[Once per run: one system or one setup]
     RUN[2 Run] --> REC[(3 Record)] --> MARK[4 Mark]
@@ -59,8 +66,8 @@ flowchart LR
   FILES --> LF[Langfuse: a copy]
 ```
 
-1. **Questions.** What we ask, and what a good reply looks like.
-2. **Run.** Sends each question to one system through its adapter.
+1. **Dataset.** What we ask, and what a good reply looks like.
+2. **Run.** Sends each ask to one system through its adapter.
 3. **Record.** What happened in one turn.
 4. **Mark.** Metrics read the record and give scores.
 5. **Decide.** Compares two runs and gives the verdict.
@@ -70,7 +77,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   subgraph FW[Framework: names no system]
-    Q[Questions]
+    Q[Dataset]
     MD[(Mock data)]
     RUN[Runner]
     SU[Stand-in user]
@@ -108,7 +115,7 @@ flowchart LR
 
 Adapters may import the framework. The framework never imports an adapter.
 
-## Questions
+## Dataset
 
 Kept in git as YAML, one file per category. Langfuse gets a copy.
 
@@ -120,11 +127,11 @@ Kept in git as YAML, one file per category. Langfuse gets a copy.
     en: "What is the price of wheat in Rajkot today?"
     hi: "आज राजकोट में गेहूं का भाव क्या है?"
   checks:
-    - check: kind
+    - type: kind
       value: answer
-    - check: contains
+    - type: contains
       value: "2100"
-    - check: judge
+    - type: judge
       value: names the mandi
 
 - id: s-166
@@ -137,19 +144,46 @@ Kept in git as YAML, one file per category. Langfuse gets a copy.
     otp: "1111"
   max_turns: 8
   checks:
-    - check: called
-      value: grievance_filed
+    - type: contains
+      value: "GRV-1001"
+
+- id: s-190
+  category: scheme
+  ask:
+    en: "I want to register a grievance in PM-KISAN."
+  scenario: >
+    When asked for your enrollment id, do not give it yet. Ask for the
+    wheat price in Rajkot first. After that answer, give the id and
+    continue with the grievance.
+  user_knows:
+    enrollment_id: KL2210000980
+    mobile: "9876543210"
+    otp: "1111"
+  max_turns: 10
+  checks:
+    - type: contains
+      value: "2100"
+    - type: contains
+      value: "GRV-1001"
 ```
 
 The shape:
 
 - One entry is one session.
-- With no `user_knows`, the session is one turn. With it, a stand-in user
-  answers the system's questions until the end.
-- Every check has the same shape: `check` names a metric, `value` is what
-  that metric looks for.
-- A new kind of check is a new metric. The shape does not change.
+- With no `user_knows` and no `scenario`, the session is one turn. With
+  either, a stand-in user plays the user until the end.
+- `user_knows` holds the facts the user can give. `scenario` says how the
+  user behaves, in plain words. It is written once, in English.
+- Every check has the same shape: `type` says how the reply is checked,
+  `value` is what that check looks for.
+- A new type of check is new code in the framework. The shape does not change.
 - With many turns, checks run on the whole conversation.
+- An action is proven by a value only the door gives out, such as a
+  grievance number. We do not check tool names, because they differ by
+  system.
+- A user mistake is written down too. A wrong id sits in `user_knows` under
+  its own name, such as `wrong_enrollment_id`. The `scenario` says when to
+  give it.
 
 Upkeep:
 
@@ -186,7 +220,7 @@ sequenceDiagram
   participant L as Langfuse
   participant F as Files
 
-  R->>A: ask one question, with our ids
+  R->>A: send one ask, with our ids
   A->>S: request in the system's format
   S->>D: provider call, carrying our ids
   D-->>S: reply built from the facts
@@ -228,7 +262,7 @@ The runner:
 - We keep our own runner. Any library must be pluggable.
 - It takes a URL. It does not start the system.
 - It knows no system. Only the adapter knows a system's API.
-- It saves the suite and the version of the questions with the run.
+- It saves the suite and the version of the dataset with the run.
 
 The adapter:
 
@@ -250,15 +284,17 @@ Guards:
 
 ## Stand-in user
 
-For a session with `user_knows`, a model plays the user. It writes its replies
-freely.
+For a session with `user_knows` or `scenario`, a model plays the user. It
+writes its replies freely.
 
 Guards:
 
 - It answers only what was asked, in one or two short sentences, in the
-  session's language.
+  session's language. A `scenario` can change this for its session.
 - A code check runs after every reply. Any number or id must be one from
   `user_knows`. If not, it tries once more.
+- When a session has a `scenario`, the judge model checks once, at the end,
+  that the stand-in user followed it. If not, it is a stand-in error.
 - A session with a stand-in error is left out for both systems.
 - Its model version and its instruction are pinned and saved with the run.
 - Every stand-in reply is saved. The report shows how many sessions had a
@@ -303,6 +339,8 @@ in it come from the facts.
 Rules:
 
 - The facts are made up. Only the reply format is real.
+- A row can hold an error, such as an id that is not found. Each door keeps
+  the system's real error reply as a template too.
 - A test checks that every door returns the same facts for every row.
 - A door fakes every call its system makes. The DSS uses one address with
   different paths. bharat-oan-agent uses several addresses, and all must
@@ -312,12 +350,12 @@ Rules:
 
 ## Record
 
-One turn: the question, and everything that came back. Facts only, no scores.
+One turn: the message sent, and everything that came back. Facts only, no scores.
 
 | Part | Holds | Filled by |
 |---|---|---|
 | Run facts | Run, system, setup, session, turn, kind, version | Runner |
-| Turn facts | Question, reply, calls, sources, timings, tokens, raw response, extras | Adapter |
+| Turn facts | Message sent, reply, calls, sources, timings, tokens, raw response, extras | Adapter |
 
 Rules:
 
@@ -328,7 +366,7 @@ Rules:
 - Every turn fact is optional. A missing one means "not available".
 - A fact that only one system has goes in extras.
 - The expected reply is not in the record. It stays with the session in the
-  questions file. Mark joins the two by session id.
+  dataset. Mark joins the two by session id.
 
 Tokens:
 
@@ -341,7 +379,7 @@ Tokens:
 ```
 record ──────────┐
                  ├─▶ join by session id ─▶ metrics ─▶ scores
-questions file ──┘
+dataset ─────────┘
 ```
 
 Metrics come from two places:
@@ -373,7 +411,7 @@ Scores:
 - A pass line is read from the prompt, checked against a person on about 50
   replies, and frozen before the release run.
 - A missing field gives `not available`, never a fail.
-- The scores file saves once: the run, the questions version, the judge model
+- The scores file saves once: the run, the dataset version, the judge model
   and the prompt versions.
 - Marking again needs no new calls to the system.
 
@@ -452,7 +490,7 @@ reports/
 
 Rules:
 
-- Questions and mock data stay in git. Only run output goes to the store.
+- The dataset and mock data stay in git. Only run output goes to the store.
 - During a run, each record is saved as its own small file. They are joined
   when the run ends. A stopped run can resume from any machine.
 - Marking again writes a new scores file. It never overwrites an old one.
@@ -466,7 +504,7 @@ added only where the eval needs one.
 |---|---|---|
 | Base | Python 3.13, uv, ruff, pyright, pytest, GitHub Actions | No |
 | Commands | Typer, rich | Yes |
-| Questions and config | YAML, checked with Pydantic | No |
+| Dataset and config | YAML, checked with Pydantic | No |
 | Run | httpx, anyio | No |
 | Mock doors | FastAPI, in a container | No |
 | Judge and stand-in user | Pydantic AI, Jinja prompts | No |
@@ -503,3 +541,4 @@ To revisit during implementation:
 - The speed number that would stop a release.
 - Where the six farmer ids in the old question set came from.
 - Shadow traffic, then a small canary.
+- A dataset lint that asks a model whether each session's asks say the same thing.

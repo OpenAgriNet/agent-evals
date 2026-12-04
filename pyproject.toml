@@ -5,7 +5,11 @@ description = "Eval framework for agentic applications."
 readme = "README.md"
 requires-python = ">=3.13"
 # A dependency is added when the first code that needs it is added.
-dependencies = []
+dependencies = [
+    "anyio>=4.16.0",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
+]
 
 [build-system]
 requires = ["hatchling>=1.32.0"]
@@ -20,6 +24,8 @@ dev = [
     "pytest>=9.1.1",
     "ruff>=0.16.4",
     "pyright>=1.1.400",
+    "import-linter>=2.17",
+    "types-pyyaml>=6.0.12.20261122",
 ]
 
 # ---------------------------------------------------------------------------
@@ -113,3 +119,25 @@ addopts = [
     "--import-mode=importlib",
 ]
 strict_markers = true
+
+# ---------------------------------------------------------------------------
+# Layer rules. run and mark sit on dataset and record, and never import each
+# other, so marking again can never call the system.
+# ---------------------------------------------------------------------------
+[tool.importlinter]
+root_package = "evals"
+
+[[tool.importlinter.contracts]]
+name = "The framework never imports an adapter"
+type = "forbidden"
+source_modules = ["evals.framework"]
+forbidden_modules = ["evals.adapters"]
+
+[[tool.importlinter.contracts]]
+name = "Framework layers"
+type = "layers"
+layers = [
+    "evals.framework.run | evals.framework.mark",
+    "evals.framework.dataset | evals.framework.record",
+    "evals.framework.ids",
+]

@@ -1,9 +1,8 @@
 # agent-evals
 
-An eval framework for agentic applications. It asks a system a fixed set of
-questions, records what happened, marks the replies, and compares two runs. It
-answers one question with evidence: is this system, or this setup, not worse
-than that one?
+An eval framework for agentic applications. It sends a system a fixed dataset,
+records what happened, marks the replies, and compares two runs. It answers one
+question with evidence: is this system, or this setup, not worse than that one?
 
 It works with any agentic application. A new system needs only an adapter, and
 the framework itself does not change.

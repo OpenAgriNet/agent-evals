@@ -1,0 +1,65 @@
+from pathlib import Path
+
+import pytest
+
+from evals.framework.dataset.session import Check, Session
+from evals.framework.ids import Language, RunId, SessionId
+from evals.framework.record.record import TurnFacts
+from evals.framework.record.store import read_records
+from evals.framework.run.runner import run_suite
+from tests.unit.framework.fakes import FakeAdapter, SlowFakeAdapter
+
+MANDI_SESSION = Session(
+    id=SessionId("s-31"),
+    category="mandi",
+    ask={
+        Language("en"): "What is the price of wheat in Rajkot today?",
+        Language("hi"): "आज राजकोट में गेहूं का भाव क्या है?",
+    },
+    checks=[Check(type="contains", value="2100")],
+)
+
+
+@pytest.mark.anyio
+async def test_asks_once_per_session_and_language(tmp_path: Path):
+    adapter = FakeAdapter()
+
+    await run_suite([MANDI_SESSION], adapter, tmp_path, RunId("r1"))
+
+    asked = {(request.session_id, request.language) for request in adapter.requests}
+    assert asked == {("s-31", "en"), ("s-31", "hi")}
+    assert len(adapter.requests) == 2
+
+
+@pytest.mark.anyio
+async def test_saves_one_record_per_ask(tmp_path: Path) -> None:
+    adapter = FakeAdapter(
+        replies={
+            "What is the price of wheat in Rajkot today?": TurnFacts(
+                reply="₹2100 per quintal", latency_ms=200
+            ),
+            "आज राजकोट में गेहूं का भाव क्या है?": TurnFacts(
+                reply="₹2100 प्रति क्विंटल", latency_ms=240
+            ),
+        }
+    )
+
+    await run_suite([MANDI_SESSION], adapter, tmp_path, RunId("r1"))
+
+    records = list(read_records(tmp_path, RunId("r1")))
+    assert len(records) == 2
+    replies = {record.language: record.facts.reply for record in records}
+    assert replies == {"en": "₹2100 per quintal", "hi": "₹2100 प्रति क्विंटल"}
+
+
+@pytest.mark.anyio
+async def test_asks_at_most_max_parallel_at_once(tmp_path: Path):
+    adapter = SlowFakeAdapter()
+    sessions = [
+        MANDI_SESSION,
+        MANDI_SESSION.model_copy(update={"id": SessionId("s-32")}),
+    ]
+
+    await run_suite(sessions, adapter, tmp_path, RunId("r1"), max_parallel=2)
+
+    assert adapter.peak_in_flight == 2

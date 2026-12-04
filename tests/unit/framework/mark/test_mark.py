@@ -6,6 +6,7 @@ from evals.framework.dataset.session import Check, Session
 from evals.framework.ids import Language, RunId, SessionId
 from evals.framework.mark.grader import Grade
 from evals.framework.mark.mark import mark
+from evals.framework.mark.metrics import MetricDefinition
 from evals.framework.record.record import Record, TurnFacts
 from evals.framework.record.store import save_record
 from tests.unit.framework.fakes import FakeGrader
@@ -86,10 +87,7 @@ async def test_mark_able_to_run_judge_check(tmp_path: Path) -> None:
     grader = FakeGrader(grade)
 
     scores = await mark(
-        [MANDI_SESSION_WITH_JUDGE_CHECK],
-        tmp_path,
-        A_RECORD.run_id,
-        grader=grader,
+        [MANDI_SESSION_WITH_JUDGE_CHECK], tmp_path, A_RECORD.run_id, grader=grader
     )
 
     assert scores[0].label == "pass"
@@ -113,3 +111,31 @@ async def test_judge_is_not_asked_without_a_reply(tmp_path: Path) -> None:
 
     assert scores[0].label == "not_available"
     assert grader.prompts == []
+
+
+@pytest.mark.anyio
+async def test_scores_every_record_on_the_chosen_metrics(tmp_path: Path) -> None:
+    save_record(tmp_path, A_RECORD)
+    accuracy = MetricDefinition(
+        name="accuracy",
+        scale=(1, 4),
+        pass_line=3,
+        rubric="Score 4: answers every part of the question.",
+    )
+    grader = FakeGrader(Grade(score=3, reason="misses the date"))
+
+    scores = await mark(
+        [MANDI_SESSION],
+        tmp_path,
+        A_RECORD.run_id,
+        grader=grader,
+        metric_definitions=[accuracy],
+    )
+
+    (accuracy_score,) = [score for score in scores if score.metric == "accuracy"]
+    assert accuracy_score.score == 3
+    assert accuracy_score.label == "pass"
+    (prompt,) = grader.prompts
+    assert "Score 4: answers every part of the question." in prompt
+    assert "What is the price of wheat in Rajkot today?" in prompt
+    assert "2100 per quintal" in prompt

@@ -1,5 +1,5 @@
 import logging
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from functools import partial
 from pathlib import Path
 from typing import Literal
@@ -42,15 +42,17 @@ async def mark(
     run_id: RunId,
     *,
     grader: Grader,
+    metric_definitions: Sequence[MetricDefinition] = (),
 ) -> list[Score]:
     metrics_builders = build_metrics_builders(grader)
     reject_unknown_checks(
         [check for session in sessions for check in session.checks], metrics_builders
     )
-    metrics_by_session = {
-        session.id: [metrics_builders[check.type](check) for check in session.checks]
-        for session in sessions
-    }
+    config_metrics = build_config_metrics(metric_definitions, grader)
+
+    metrics_by_session = build_session_metrics(
+        config_metrics, metrics_builders, sessions
+    )
     records = read_records(root, run_id)
     warn_about_skipped_sessions(
         run_id, {record.session_id for record in records} - metrics_by_session.keys()
@@ -63,6 +65,29 @@ async def mark(
         await score_metric(record, metric)
         for record in known_records
         for metric in metrics_by_session[record.session_id]
+    ]
+
+
+def build_session_metrics(
+    config_metrics: Sequence[Metric],
+    metrics_builders: Mapping[str, Callable[[Check], Metric]],
+    sessions: list[Session],
+) -> dict[SessionId, list[Metric]]:
+    return {
+        session.id: [
+            *(metrics_builders[check.type](check) for check in session.checks),
+            *config_metrics,
+        ]
+        for session in sessions
+    }
+
+
+def build_config_metrics(
+    metric_definitions: Sequence[MetricDefinition], grader: Grader
+) -> Sequence[Metric]:
+    return [
+        JudgeMetric(definition=definition, grader=grader)
+        for definition in metric_definitions
     ]
 
 

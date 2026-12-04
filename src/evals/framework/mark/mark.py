@@ -23,6 +23,7 @@ logger = logging.getLogger(__name__)
 
 type Label = Literal["pass", "fail", "not_available"]
 type MetricBuilder = Callable[[Check], Metric]
+type MetricBuilderTable = Mapping[str, MetricBuilder]
 
 
 class Score(BaseModel):
@@ -44,15 +45,13 @@ async def mark(
     grader: Grader,
     metric_definitions: Sequence[MetricDefinition] = (),
 ) -> list[Score]:
-    metrics_builders = build_metrics_builders(grader)
+    builder_table = build_metric_builder_table(grader)
     reject_unknown_checks(
-        [check for session in sessions for check in session.checks], metrics_builders
+        [check for session in sessions for check in session.checks], builder_table
     )
     config_metrics = build_config_metrics(metric_definitions, grader)
 
-    metrics_by_session = build_session_metrics(
-        config_metrics, metrics_builders, sessions
-    )
+    metrics_by_session = build_session_metrics(sessions, builder_table, config_metrics)
     records = read_records(root, run_id)
     warn_about_skipped_sessions(
         run_id, {record.session_id for record in records} - metrics_by_session.keys()
@@ -69,13 +68,13 @@ async def mark(
 
 
 def build_session_metrics(
-    config_metrics: Sequence[Metric],
-    metrics_builders: Mapping[str, Callable[[Check], Metric]],
     sessions: list[Session],
+    builder_table: MetricBuilderTable,
+    config_metrics: Sequence[Metric],
 ) -> dict[SessionId, list[Metric]]:
     return {
         session.id: [
-            *(metrics_builders[check.type](check) for check in session.checks),
+            *(builder_table[check.type](check) for check in session.checks),
             *config_metrics,
         ]
         for session in sessions
@@ -91,7 +90,7 @@ def build_config_metrics(
     ]
 
 
-def build_metrics_builders(grader: Grader) -> Mapping[str, MetricBuilder]:
+def build_metric_builder_table(grader: Grader) -> MetricBuilderTable:
     return {
         "contains": build_contains_metric,
         "judge": partial(build_judge_check_metric, grader),
@@ -99,14 +98,14 @@ def build_metrics_builders(grader: Grader) -> Mapping[str, MetricBuilder]:
 
 
 def reject_unknown_checks(
-    checks: list[Check], metrics: Mapping[str, MetricBuilder]
+    checks: list[Check], builder_table: MetricBuilderTable
 ) -> None:
     unknown_names = sorted(
-        {check.type for check in checks if check.type not in metrics}
+        {check.type for check in checks if check.type not in builder_table}
     )
     if unknown_names:
         raise ValueError(
-            f"Unknown checks: {unknown_names}. Known checks: {sorted(metrics)}"
+            f"Unknown checks: {unknown_names}. Known checks: {sorted(builder_table)}"
         )
 
 

@@ -282,6 +282,9 @@ Guards:
   empty field.
 - One failed or hung ask never ends a run. Its record keeps the error type and
   no reply, and marking gives it "not available".
+- A failed save ends the run. A run that quietly lost a record would leave a
+  gap no one sees in the comparison, so a loud stop is safer. When records go
+  to the object store, each save is retried a few times first.
 - The smoke suite runs after every DSS deploy, with code checks only.
 
 ## Stand-in user
@@ -391,14 +394,37 @@ Metrics come from two places:
 | The run config | Every turn |
 | The session's `checks` | That session only |
 
-A metric is either code, or a prompt for the judge model. Code runs first.
+Every metric has a name, a scale, a pass line and a rubric. It grades one
+turn: the message and the reply.
+
+- A **check** is a 0–1 metric a session brings along. `contains` is code.
+  `judge` asks the judge model.
+- A **config metric** is a file in `metrics/`, graded by the judge model.
+- The judge gets one fixed prompt (`judge.j2`) that wraps the rubric, the
+  message and the reply. The wording does not change with the model, so a
+  model swap does not change the ruler.
+
+A metric file:
+
+```markdown
+---
+scale: [1, 4]
+pass_line: 3
+---
+Score 4: answers every part of the question. ...
+```
+
+The header is checked when it's loaded. A missing or broken header, a pass
+line outside the scale, or an empty rubric stops the run and names the file.
+A test loads every file in `metrics/`.
 
 A score:
 
 ```yaml
 session: s-31
 turn: 1
-name: accuracy_completeness
+language: en
+metric: accuracy_completeness
 score: 4
 label: pass
 reason: "covers price, mandi and date"
@@ -410,9 +436,11 @@ Scores:
   session.
 - Each prompt keeps its own scale. Each metric states its pass line. The
   label comes from that.
-- A pass line is read from the prompt, checked against a person on about 50
-  replies, and frozen before the release run.
+- A pass line is read from the metric file's header, checked against a person
+  on about 50 replies, and frozen before the release run.
 - A missing field gives `not available`, never a fail.
+- A grade outside the metric's scale stops the marking. It is never a silent
+  pass.
 - The scores file saves once: the run, the dataset version, the judge model
   and the prompt versions.
 - Marking again needs no new calls to the system.
@@ -531,13 +559,19 @@ To revisit during implementation:
   catch an API change?
 - No made-up facts: count claims, as RAGAS and DeepEval do. Score = supported
   claims ÷ all claims.
-- Accuracy: replace it with the session's `checks`.
+- Accuracy: keep both for now. The session's `checks` say what a reply must
+  contain; `accuracy_completeness` judges the whole answer.
 - Citation and language quality: keep each prompt only if it agrees with a
   person.
 - Tool call quality: drop it. We mark the reply, not the path.
 - Mark: a judge error on one reply stops the marking today. Should it give
   that score "not available" instead? Decide once a real judge shows how it
   fails, for example a safety filter on one reply.
+- Mark: a grade outside the scale stops marking. Should the judge be asked
+  again first (a Pydantic AI output check)?
+- Old metrics that need inputs we don't record yet (sources, tool calls,
+  agent turns, word count, output language) wait for the story that records
+  them.
 
 ## Later
 

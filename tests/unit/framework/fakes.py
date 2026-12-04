@@ -2,7 +2,7 @@ from collections.abc import Mapping
 
 import anyio
 
-from evals.framework.mark.judge import Verdict
+from evals.framework.mark.grader import Grade
 from evals.framework.record.record import TurnFacts
 from evals.framework.run.adapter import TurnRequest
 
@@ -48,16 +48,16 @@ class SlowFakeAdapter(FakeAdapter):
         return await super().ask(turn)
 
 
-A_MET_VERDICT = Verdict(is_met=True, reason="criterion met")
+A_PASS_GRADE = Grade(score=1, reason="pass")
 
 
-class FakeJudge:
-    """Gives the same verdict every time. Keeps each prompt it got."""
+class FakeGrader:
+    """Gives the same grade every time. Keeps each prompt it got."""
 
-    def __init__(self, verdict: Verdict = A_MET_VERDICT) -> None:
-        self.verdict = verdict
+    def __init__(self, grade: Grade = A_PASS_GRADE) -> None:
+        self.grade = grade
         self.prompts: list[str] = []
 
-    async def __call__(self, prompt: str) -> Verdict:
+    async def __call__(self, prompt: str) -> Grade:
         self.prompts.append(prompt)
-        return self.verdict
+        return self.grade

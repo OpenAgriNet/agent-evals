@@ -3,12 +3,12 @@ from typing import Protocol
 from pydantic import BaseModel, ConfigDict
 
 
-class Verdict(BaseModel):
+class Grade(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    is_met: bool
+    score: int
     reason: str
 
 
-class Judge(Protocol):
-    async def __call__(self, prompt: str) -> Verdict: ...
+class Grader(Protocol):
+    async def __call__(self, prompt: str) -> Grade: ...

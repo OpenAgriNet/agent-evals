@@ -67,6 +67,7 @@ src/evals/
                    # its mock door too.
 
 dataset/           # The sessions we send, as YAML. One file per category.
+metrics/           # One file per metric: a header and a rubric.
 mockdata/          # Made-up facts the mock doors serve. The same for every system.
 tests/             # Mirrors src/evals/.
 ```
